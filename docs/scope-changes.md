@@ -23,3 +23,12 @@ This file records the changes to our agreed stories after the Phase 2 backlog: w
 - **Change:** Removed from scope; the issue was closed as not planned.
 - **Why:** Not planned for this release
 - **Result:** Not built.
+
+## Client approval — <25 November 2026>
+
+Approved by Dr. Asma Alfadhel (OSTA) in writing on <25 November 2026>. Evidence: docs/client-approval.png
+
+- Approved and kept: #25, #26, #43, #49
+- Kept in the system but not used with students for now: #39, #__ (weekly progress reports)
+- Postponed: #41 notification permissions
+- Removed: #32 sick leave (client said it is not needed)
