@@ -89,6 +89,7 @@ CREATE TABLE Student (
     major VARCHAR(100),
     student_email VARCHAR(255),
     phone_number VARCHAR(30),
+    share_contact BOOLEAN NOT NULL DEFAULT FALSE,
     credits_passed INT,
     completed_units INT GENERATED ALWAYS AS (credits_passed) STORED,
     learning_objective TEXT,
@@ -1119,6 +1120,45 @@ WITH CHECK (
           AND ep.is_approved = TRUE
     )
 );
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'acceptance-documents',
+    'acceptance-documents',
+    FALSE,
+    5242880,
+    ARRAY[
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/jpeg',
+        'image/png'
+    ]::TEXT[]
+)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Sites and professors upload acceptance documents" ON storage.objects;
+CREATE POLICY "Sites and professors upload acceptance documents"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (
+    bucket_id = 'acceptance-documents'
+    AND (
+        EXISTS (
+            SELECT 1
+            FROM public.employmentplace ep
+            WHERE ep.user_id = auth.uid()
+        )
+        OR EXISTS (
+            SELECT 1
+            FROM public.supervisingprofessor sp
+            WHERE sp.user_id = auth.uid()
+        )
+    )
+);
+
+DROP POLICY IF EXISTS "Signed-in users download acceptance documents" ON storage.objects;
+CREATE POLICY "Signed-in users download acceptance documents"
+ON storage.objects FOR SELECT TO authenticated
+USING (bucket_id = 'acceptance-documents');
 
 -- =======================================================================================
 -- 7. AUTOMATED USER SIGNUP TRIGGER
