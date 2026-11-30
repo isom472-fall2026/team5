@@ -18,11 +18,11 @@
     style.id = 'sidebar-styles';
     style.textContent = `
       :root {
-        --navy: #0f1f3d;
+        --navy: #002856;
         --navy-soft: #33415c;
-        --gold: #f2c230;
+        --yellow : #F8D81B;
         --white: #ffffff;
-        --line: #e3e8f0;
+        --line: #DBD9DA;
         --muted: #5a6785;
       }
       body > header {
