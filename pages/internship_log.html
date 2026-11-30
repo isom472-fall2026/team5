@@ -172,9 +172,13 @@
       attendanceStatus.hidden = false;
     }
 
+    const DAY_START = 7 * 60 + 30; // 07:30
+    const DAY_END = 15 * 60;       // 15:00
+
     function timeOptions(select) {
       select.replaceChildren(new Option("Choose a time", ""));
-      for (let minutes = 0; minutes < 24 * 60; minutes += 30) {
+      // OSTA working hours (client request): 07:30 to 15:00
+      for (let minutes = DAY_START; minutes <= DAY_END; minutes += 30) {
         const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
         const minute = String(minutes % 60).padStart(2, "0");
         const value = `${hour}:${minute}`;
@@ -184,7 +188,8 @@
 
     function isValidTimeSlot(value) {
       if (!/^(?:[01]\d|2[0-3]):(?:00|30)$/.test(value)) return false;
-      return true;
+      const minutes = Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
+      return minutes >= DAY_START && minutes <= DAY_END;
     }
 
     function renderAttendance(logs) {
