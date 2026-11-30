@@ -20,7 +20,7 @@
       :root {
         --navy: #002856;
         --navy-soft: #33415c;
-        --yellow : #F8D81B;
+        --yellow: #F8D81B;
         --white: #ffffff;
         --line: #DBD9DA;
         --muted: #5a6785;
@@ -126,15 +126,15 @@
   const HOME = { label: 'Home', href: 'index.html' };
   const SECTIONS = [
     { title: 'Placement', links: [
+            { label: 'Student Profile',        href: 'pages/update-student-profile.html' },
       { label: 'Training Opportunities', href: 'pages/training-opportunities.html' },
-      { label: 'Choose Internship Site', href: 'pages/internship-selection.html' },
       { label: 'Company Requirements',   href: 'pages/company-requirements.html' },
+      { label: 'Choose Internship Site', href: 'pages/internship-selection.html' },
       { label: 'Application Status',     href: 'pages/application-notifications.html' },
-      { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html' },
       { label: 'Placement Details',      href: 'pages/placement-details.html' },
+      { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html' },
       { label: 'Company Channels',       href: 'chanel.html' },
       { label: 'Review Student Status',  href: 'pages/review-student-status.html' },
-      { label: 'Student Profile',        href: 'pages/update-student-profile.html' },
     ]},
     { title: 'Internship', links: [
       { label: 'Attendance',               href: 'pages/internship_log.html' },
