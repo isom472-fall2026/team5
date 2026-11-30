@@ -14,7 +14,7 @@ TODO: This system addresses the frequent loss of daily evaluation forms
 - **Board:** TODO: link to your Project board(https://github.com/isom472-fall2026/team5)
 - **Proposal page:** TODO: link to the published page (`https://<owner>.github.io/<repo>/docs/`)
 - **Running system:** [https://isom472-fall2026.github.io/team5/](https://isom472-fall2026.github.io/team5/)
-- **Board:** TODO: link to your Project board
+- **Board:** TODO: https://github.com/orgs/isom472-fall2026/projects/6
 
 ## Where do I go?
 
