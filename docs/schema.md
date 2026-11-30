@@ -12,7 +12,7 @@ SQL identifiers are unquoted, so PostgreSQL stores names such as `Student` and
 * **`EmploymentPlace`** (`place_id`): A training site, its account, approval status, contact information, opportunities, and requirements.
 * **`InternshipCycle`** (`cycle_id`): A semester and year managed by one supervising professor and associated with one training site.
 * **`PlaceEnrolledinSemester`** (`place_id`, `cycle_id`): A bridge between training sites and internship cycles.
-* **`Student`** (`student_id`): Student profile, account link, cycle, preference, and placement. `credits_passed` is the stored credit count used by the application; `completed_units` is a generated alias of that value. `learning_objective` stores the student's optional objective, and `objective_status` is `Pending`, `Approved`, or `Revision Suggested`.
+* **`Student`** (`student_id`): Student profile, account link, cycle, preference, and placement. `share_contact` is a non-null preference that defaults to `false` and controls whether a student shares contact details with training sites. `credits_passed` is the stored credit count used by the application; `completed_units` is a generated alias of that value. `learning_objective` stores the student's optional objective, and `objective_status` is `Pending`, `Approved`, or `Revision Suggested`.
 * **`InternshipApplication`** (`application_id`): A student's application to a training site and its decision status.
 * **`ApplicationNotification`** (`notification_id`): A status-change notification for a student.
 * **`NotificationPreference`** (`student_id`): The student's preferences for application-status notifications.
@@ -54,14 +54,17 @@ Row Level Security is enabled for the tables that contain account-specific or op
 * A student's `employment_preference` can reference only an approved training site. Students cannot change a final placement; placement assignment is restricted to the supervising professor who owns that student's cycle.
 * Students and their assigned professors can read student-specific reports and records. Issue-report content cannot be changed after submission; assigned professors can update its status.
 * University announcements are readable to signed-in users.
+* Acceptance documents are stored in the private `acceptance-documents` bucket (5 MB maximum; PDF, DOCX, JPG, and PNG). Storage policies allow employment-place and supervising-professor accounts to upload, and any authenticated user to download.
 
 ## Existing database migration
 
 For an existing Supabase database, apply [`db/add-student-training-fields.sql`](../db/add-student-training-fields.sql)
-to add the learning-objective fields and generated `completed_units` column, and
+to add the learning-objective fields and generated `completed_units` column,
+[`db/add-student-share-contact.sql`](../db/add-student-share-contact.sql) to add the contact-sharing preference, and
 [`db/issue-216-open-issues-per-site.sql`](../db/issue-216-open-issues-per-site.sql) to add the
 coordinator issue-summary function. The evaluation, announcement, and acceptance-document
-tables already exist in `db/schema.sql`; do not create parallel tables for them.
+tables and the acceptance-document storage bucket and policies are defined in `db/schema.sql`;
+do not create parallel tables for them.
 
 ## Issue analytics
 
