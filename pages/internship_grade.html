@@ -86,10 +86,12 @@
   <script>
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Check these names against our database before merging.
-    const EVALUATION_TABLE = "evaluation";
-    const RATING_MAX = 100;   // change to 5 if ratings are stored out of 5
-    const PASS_MARK = 60;     // overall score needed to pass
+    // Matches db/schema.sql: InternshipEvaluation stores site_rating and
+    // supervisor_rating as whole numbers from 1 to 5.
+    const EVALUATION_TABLE = "internshipevaluation";
+    const RATING_MIN = 1;
+    const RATING_MAX = 5;
+    const PASS_MARK = 60;     // overall score (out of 100) needed to pass
 
     const requiredColumns = ["evaluation_id", "student_id", "site_rating", "supervisor_rating"];
 
@@ -116,7 +118,7 @@
         if (isEmpty(value)) return true;
         if (column === "site_rating" || column === "supervisor_rating") {
           const n = Number(value);
-          return Number.isNaN(n) || n < 0 || n > RATING_MAX;
+          return !Number.isInteger(n) || n < RATING_MIN || n > RATING_MAX;
         }
         return false;
       });
@@ -131,19 +133,16 @@
     }
 
     function showEvaluation(row) {
-      const site = Number(row.site_rating);
-      const supervisor = Number(row.supervisor_rating);
-      const overall = ((site + supervisor) / 2) * (100 / RATING_MAX);
-      const passed = overall >= PASS_MARK;
+    const grade = String(row.grade_set).trim();
 
-      document.getElementById("overall-score").textContent = overall.toFixed(1);
-      document.getElementById("site-rating").textContent = site + " / " + RATING_MAX;
-      document.getElementById("supervisor-rating").textContent = supervisor + " / " + RATING_MAX;
-      document.getElementById("letter-grade").textContent = letterGrade(overall);
+      document.getElementById("letter-grade").textContent = grade;
+      document.getElementById("overall-score").textContent = "—";
+      document.getElementById("site-rating").textContent = "—";
+      document.getElementById("supervisor-rating").textContent = "—";
 
       const status = document.getElementById("grade-status");
-      status.textContent = passed ? "Completed - Passed" : "Completed - Not passed";
-      status.className = "status " + (passed ? "status-pass" : "status-fail");
+      status.textContent = "Evaluated";
+      status.className = "status";  
 
       statusText.hidden = true;
       result.hidden = false;
@@ -160,45 +159,28 @@
 
       const { data: student, error: studentError } = await supabaseClient
         .from("student")
-        .select("student_id")
+        .select("student_id, grade_set")
         .eq("user_id", user.id)
-        .maybeSingle();
+        .order("student_id").limit(1).maybeSingle();
 
       if (studentError) {
-        showError("Could not check your student record: " + studentError.message);
+        console.error(studentError);
+        showError("Your evaluation could not be loaded. Please try again later.");
         return;
       }
       if (!student || isEmpty(student.student_id) || !Number.isInteger(Number(student.student_id))) {
-        showError("Your student_id is missing or invalid, so your evaluation cannot be shown.");
+        showError("Your account is not linked to a student record yet, so your evaluation cannot be shown. Please contact your coordinator.");
         return;
       }
 
-      const { data: rows, error } = await supabaseClient
-        .from(EVALUATION_TABLE)
-        .select(requiredColumns.join(", "))
-        .eq("student_id", student.student_id)
-        .order("evaluation_id", { ascending: false })
-        .limit(1);
+    if (isEmpty(student.grade_set)) {
+      statusText.hidden = true;
+      emptyBox.textContent = "Your internship has not been evaluated yet.";
+      emptyBox.hidden = false;
+      return;
+    }
 
-      if (error) {
-        showError("Could not load your evaluation: " + error.message);
-        return;
-      }
-
-      if (!rows.length) {
-        statusText.hidden = true;
-        emptyBox.hidden = false;
-        return;
-      }
-
-      const row = rows[0];
-      const problems = findProblemColumns(row);
-      if (problems.length) {
-        showError("Your evaluation has missing or invalid data in these columns: " + problems.join(", "));
-        return;
-      }
-
-      showEvaluation(row);
+    showEvaluation(student);  
     }
 
     loadEvaluation();
