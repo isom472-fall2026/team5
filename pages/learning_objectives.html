@@ -153,7 +153,7 @@
       badge.textContent = current;
       badge.className = "status status-" + current.toLowerCase().replace(/ /g, "-");
       document.getElementById("current-objective").textContent = objective;
-      document.getElementById("review-actions").hidden = current !== "Pending";
+      document.getElementById("review-actions").hidden = isStudent || current !== "Pending";
       reviewCard.hidden = false;
     }
 
@@ -175,6 +175,7 @@
       showReview(objective, data ? data[STATUS_COLUMN] : null);
     }
 
+    let isStudent = false;
     async function review(decision) {
       if (!["Approved", "Revision Suggested"].includes(decision)) return;
       const { error } = await supabaseClient
@@ -257,6 +258,7 @@
       }
 
       studentId = student.student_id;
+      isStudent = true;
       statusText.hidden = true;
       form.hidden = false;
       loadObjective();
