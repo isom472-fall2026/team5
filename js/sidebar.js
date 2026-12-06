@@ -149,6 +149,7 @@
     { title: 'Evaluation', links: [
       { label: 'Evaluation Criteria',  href: 'pages/evaluation-criteria.html' },
       { label: 'Site Reviews',         href: 'pages/internship_reviews.html' },
+      { label: 'Program Feedback',     href: 'pages/program-feedback.html' },
       { label: 'Grade and Evaluation', href: 'pages/internship_grade.html' },
       { label: 'My Certificate',       href: 'pages/certificate.html' },
     ]},
