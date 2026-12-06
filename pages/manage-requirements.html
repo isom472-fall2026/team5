@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Requirements | Field Training</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <style>
+    :root { --navy: #002856; --navy-soft: #33415c; --yellow: #F8D81B; --white: #ffffff; --line: #DBD9DA; --muted: #5a6785; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: var(--white); color: var(--navy); }
+    main { max-width: 720px; margin: 28px auto; padding: 0 16px; }
+    h1 { margin-bottom: 6px; }
+    .sub { color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .card { border: 1px solid var(--line); border-left: 4px solid var(--yellow); border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,40,86,.06); }
+    .card h2 { font-size: 17px; margin-bottom: 4px; }
+    label { display: block; margin-top: 14px; font-weight: bold; color: var(--navy-soft); }
+    textarea { width: 100%; min-height: 110px; margin-top: 6px; padding: 10px; border: 1px solid #c3cad8; border-radius: 7px; font: inherit; color: var(--navy); resize: vertical; }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .save { margin-top: 16px; background: var(--navy); color: var(--white); border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; font-weight: bold; }
+    .save:hover:not(:disabled) { background: var(--yellow); color: var(--navy); }
+    .save:disabled { background: #9aa4b8; cursor: not-allowed; }
+    .msg { border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .info { background: #eef2f8; color: var(--navy-soft); }
+    .error { background: #fdecec; color: #8a1c1c; }
+    .success { background: #e8f6ee; color: #1d5a36; }
+    .msg a { color: inherit; font-weight: bold; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="menuToggle" type="button" aria-label="Open menu">&#9776;</button>
+    <strong>Internship Platform</strong>
+  </header>
+  <div id="sidebar"></div>
+  <script src="../js/sidebar.js"></script>
+
+  <main>
+    <h1>Manage Requirements</h1>
+    <p class="sub">Update what your company needs from interns. Students see these requirements on the Company Requirements page before they apply.</p>
+
+    <p id="status" class="msg info" role="status">Loading...</p>
+    <p id="error" class="msg error" role="alert" hidden></p>
+    <p id="success" class="msg success" role="status" hidden></p>
+
+    <form class="card" id="reqForm" hidden novalidate>
+      <h2 id="placeName"></h2>
+      <p class="hint" id="updatedAt"></p>
+
+      <label for="requirements">Company requirements</label>
+      <textarea id="requirements" maxlength="2000" placeholder="e.g. MIS or Finance students with 90+ credits and GPA 2.5 or higher."></textarea>
+      <p class="hint"><span id="reqCount">0</span> / 2000 characters</p>
+
+      <label for="documents">Required documents</label>
+      <textarea id="documents" maxlength="1000" placeholder="e.g. CV, Civil ID, Personal Photo"></textarea>
+      <p class="hint"><span id="docCount">0</span> / 1000 characters</p>
+
+      <button class="save" id="saveBtn" type="submit">Save requirements</button>
+    </form>
+  </main>
+
+  <script>
+    // Story #48 — the training site updates its own row in EmploymentPlace
+    // (company_requirements, required_documents). See db/schema.sql
+    const MAX_REQ = 2000;
+    const MAX_DOC = 1000;
+    const el = (id) => document.getElementById(id);
+    let db = null;
+    let placeId = null;
+
+    function show(id, text, isHtml) {
+      ["status", "error", "success"].forEach((k) => { el(k).hidden = true; });
+      if (isHtml) el(id).innerHTML = text; else el(id).textContent = text;
+      el(id).hidden = false;
+    }
+    const validId = (v) => Number.isInteger(v) && v > 0;
+    const counts = () => {
+      el("reqCount").textContent = el("requirements").value.length;
+      el("docCount").textContent = el("documents").value.length;
+    };
+
+    function fill(row) {
+      el("placeName").textContent = row.place_name || "Your company";
+      el("requirements").value = row.company_requirements || "";
+      el("documents").value = row.required_documents || "";
+      el("updatedAt").textContent = row.last_updated_at
+        ? "Last updated: " + new Date(row.last_updated_at).toLocaleString()
+        : "";
+      counts();
+    }
+
+    el("requirements").addEventListener("input", counts);
+    el("documents").addEventListener("input", counts);
+
+    el("reqForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!validId(placeId)) {
+        show("error", "Your training site record is invalid, so the requirements were not saved.");
+        return;
+      }
+      const requirements = el("requirements").value.trim();
+      const documents = el("documents").value.trim();
+      if (!requirements) {
+        show("error", "Please write the company requirements. Nothing was saved.");
+        return;
+      }
+      if (!documents) {
+        show("error", "Please list the required documents. Nothing was saved.");
+        return;
+      }
+      if (requirements.length > MAX_REQ || documents.length > MAX_DOC) {
+        show("error", "The text is too long. Please shorten it. Nothing was saved.");
+        return;
+      }
+
+      const btn = el("saveBtn");
+      btn.disabled = true;
+      try {
+        const { data, error } = await db
+          .from("employmentplace")
+          .update({
+            company_requirements: requirements,
+            required_documents: documents,
+            last_updated_at: new Date().toISOString(),
+          })
+          .eq("place_id", placeId)
+          .select("place_id, place_name, company_requirements, required_documents, last_updated_at")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          show("error", "Your requirements were not saved. Your account may not have permission to edit them. Please contact the field training office.");
+          return;
+        }
+        fill(data);
+        show("success", "Saved. Students can now see the updated requirements.");
+      } catch (err) {
+        console.error("Requirements save error:", err);
+        show("error", "Your requirements could not be saved. Please try again later.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function init() {
+      if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined" || !window.supabase) {
+        show("error", "This page cannot connect to the database right now. Please try again later.");
+        return;
+      }
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      try {
+        const { data: sessionData, error: sessionError } = await db.auth.getSession();
+        if (sessionError) throw sessionError;
+        const user = sessionData.session ? sessionData.session.user : null;
+        if (!user) {
+          show("status", 'You are not signed in. <a href="../index.html">Sign in</a> to manage your requirements.', true);
+          return;
+        }
+
+        const { data: site, error } = await db
+          .from("employmentplace")
+          .select("place_id, place_name, company_requirements, required_documents, last_updated_at")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!site) {
+          show("error", "This page is for training sites. Your account is not linked to a training site.");
+          return;
+        }
+        if (!validId(site.place_id)) {
+          show("error", "Your training site record is invalid, so the requirements cannot be loaded.");
+          return;
+        }
+
+        placeId = site.place_id;
+        fill(site);
+        el("status").hidden = true;
+        el("reqForm").hidden = false;
+      } catch (err) {
+        console.error("Manage requirements error:", err);
+        show("error", "Your requirements could not be loaded. Please try again later.");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
