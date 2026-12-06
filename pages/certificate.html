@@ -6,11 +6,11 @@
   <title>Internship Certificate | Field Training</title>
   <style>
     :root {
-      --navy: #0f1f3d;
+      --navy: #002856;
       --navy-soft: #33415c;
-      --gold: #f2c230;
+      --gold: #F8D81B;
       --white: #ffffff;
-      --line: #e3e8f0;
+      --line: #DBD9DA;
       --muted: #5a6785;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -239,12 +239,11 @@
 
     async function supervisorView(place) {
       document.getElementById("subText").textContent = "Upload a completion certificate (PDF) for each of your interns.";
-      const { data: interns, error } = await db
-        .from("student")
-        .select("student_id, name")
-        .eq("employment_place", place.place_name)
-        .order("name");
+      // Students accepted at this training site (same function as Accepted Students, #238).
+      // Reading the student table directly is blocked by its row level security for training sites.
+      const { data: accepted, error } = await db.rpc("get_accepted_students_for_employer");
       if (error) throw error;
+      const interns = (accepted || []).map((s) => ({ student_id: s.student_id, name: s.name }));
 
       statusText.hidden = true;
       if (!interns.length) {
