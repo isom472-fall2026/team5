@@ -129,6 +129,7 @@
             { label: 'Student Profile',        href: 'pages/update-student-profile.html' },
       { label: 'Training Opportunities', href: 'pages/training-opportunities.html' },
       { label: 'Company Requirements',   href: 'pages/company-requirements.html' },
+      { label: 'Manage Requirements',    href: 'pages/manage-requirements.html' },
       { label: 'Choose Internship Site', href: 'pages/internship-selection.html' },
       { label: 'Application Status',     href: 'pages/application-notifications.html' },
       { label: 'Placement Details',      href: 'pages/placement-details.html' },
