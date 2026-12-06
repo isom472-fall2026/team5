@@ -99,4 +99,5 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 
 | Story | Assistant used | What it used (tokens, requests, or your own estimate) | What we gave it (files, story, schema) | What we would do differently |
 |---|---|---|---|---|
+| Training Site Sees the Accepted Student's Details #238 | OpenCode (GPT6-Luna) | 1 prompt; weekly limit 98% → 95%; token count unavailable | Issue #238, AGENTS.md, db/schema.sql, db/test_data.sql, docs/schema.md, js/sidebar.js and pages/review-student-status.html | Apply the Supabase migration before the live test, then test the page on both desktop and phone widths |
 |  |  |  |  |  |
