@@ -244,4 +244,9 @@
   } else {
     setupListeners();
   }
+    /* ── 9. Story #237: lock student pages until the application is accepted ── */
+  const lockScript = document.createElement('script');
+  lockScript.src = resolve('js/page-lock.js');
+  document.body.appendChild(lockScript);
 })();
+
