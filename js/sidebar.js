@@ -135,6 +135,7 @@
       { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html' },
       { label: 'Company Channels',       href: 'chanel.html' },
       { label: 'Review Student Status',  href: 'pages/review-student-status.html' },
+      { label: 'Accepted Students',      href: 'pages/accepted-students.html' },
     ]},
     { title: 'Internship', links: [
       { label: 'Attendance',               href: 'pages/internship_log.html' },

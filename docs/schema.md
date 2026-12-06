@@ -49,7 +49,7 @@ Row Level Security is enabled for the tables that contain account-specific or op
 * Students can view and update their own profile and submit their own applications, feedback, evaluations, pending daily logs, weekly reports, issues, and inquiries.
 * Supervising professors can view records for students in cycles they own and review their students' applications, attendance, certificates, and issue statuses.
 * Supervising professors can view aggregate open and total issue counts for all training sites; the report does not expose issue details.
-* Training-site accounts can manage their own site information and company resources, and record attendance for students assigned to their site.
+* Training-site accounts can manage their own site information and company resources, and record attendance for students assigned to their site. They can read accepted students' name and major through `get_accepted_students_for_employer`; the function returns email and phone only when `share_contact` is true.
 * Approved training sites and internship cycles are readable to signed-in users where needed for opportunity selection.
 * A student's `employment_preference` can reference only an approved training site. Students cannot change a final placement; placement assignment is restricted to the supervising professor who owns that student's cycle.
 * Students and their assigned professors can read student-specific reports and records. Issue-report content cannot be changed after submission; assigned professors can update its status.
@@ -60,9 +60,11 @@ Row Level Security is enabled for the tables that contain account-specific or op
 
 For an existing Supabase database, apply [`db/add-student-training-fields.sql`](../db/add-student-training-fields.sql)
 to add the learning-objective fields and generated `completed_units` column,
-[`db/add-student-share-contact.sql`](../db/add-student-share-contact.sql) to add the contact-sharing preference, and
+[`db/add-student-share-contact.sql`](../db/add-student-share-contact.sql) to add the contact-sharing preference,
 [`db/issue-216-open-issues-per-site.sql`](../db/issue-216-open-issues-per-site.sql) to add the
-coordinator issue-summary function. The evaluation, announcement, and acceptance-document
+coordinator issue-summary function, and
+[`db/issue-238-accepted-students.sql`](../db/issue-238-accepted-students.sql) to add the
+training-site accepted-students function. The evaluation, announcement, and acceptance-document
 tables and the acceptance-document storage bucket and policies are defined in `db/schema.sql`;
 do not create parallel tables for them.
 
