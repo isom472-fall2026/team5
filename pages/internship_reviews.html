@@ -6,11 +6,11 @@
   <title>Internship site reviews | Field Training</title>
   <style>
     :root {
-      --navy: #0f1f3d;
+      --navy: #002856;
       --navy-soft: #33415c;
-      --gold: #f2c230;
+      --gold: #F8D81B;
       --white: #ffffff;
-      --line: #e3e8f0;
+      --line: #DBD9DA;
       --muted: #5a6785;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -287,18 +287,23 @@
     async function loadStudentEvaluation(user) {
       const { data: student, error: studentError } = await supabaseClient
         .from("student")
-        .select("student_id, internship_cycle_id")
+        .select("student_id, internship_cycle_id, employment_place")
         .eq("user_id", user.id)
         .maybeSingle();
 
       if (studentError) {
         evaluationBox.hidden = false;
-        showEvaluationError("Could not check your student record: " + studentError.message);
+        console.error(studentError);
+        showEvaluationError("Could not check your student record. Please try again later.");
         return;
       }
       if (!student) return;
 
       evaluationBox.hidden = false;
+      if (isEmpty(student.employment_place)) {
+        evaluationContext.textContent = "You have no assigned training site yet. You can evaluate it after your placement.";
+        return;
+      }
       if (!validId(student.student_id) || !validId(student.internship_cycle_id)) {
         evaluationContext.textContent = "Your training site and supervisor assignment could not be found. Please contact the field training office.";
         return;
@@ -311,17 +316,18 @@
         .maybeSingle();
 
       if (cycleError) {
-        showEvaluationError("Could not load your training site and supervisor assignment: " + cycleError.message);
+        console.error(cycleError);
+        showEvaluationError("Could not load your training site and supervisor. Please try again later.");
         return;
       }
-      if (!cycle || isEmpty(cycle.place_name) || !validId(cycle.professor_id)) {
+      if (!cycle || !validId(cycle.professor_id)) {
         evaluationContext.textContent = "Your training site and supervisor assignment could not be found. Please contact the field training office.";
         return;
       }
 
       studentAssignment = {
         student_id: Number(student.student_id),
-        place_name: clean(cycle.place_name),
+        place_name: clean(student.employment_place), // the student's own training site
         professor_id: Number(cycle.professor_id)
       };
       evaluationContext.textContent = "Assigned training site: " + studentAssignment.place_name + ". Submit your evaluation after completing your internship.";
@@ -337,7 +343,8 @@
         .maybeSingle();
 
       if (evaluationError) {
-        showEvaluationError("Could not load your evaluation: " + evaluationError.message);
+        console.error(evaluationError);
+        showEvaluationError("Could not load your evaluation. Please try again later.");
         return;
       }
 
@@ -382,7 +389,8 @@
           .single();
 
         if (error) {
-          showEvaluationError("Could not save your evaluation: " + error.message);
+          console.error(error);
+          showEvaluationError("Could not save your evaluation. Please try again.");
           return;
         }
 
