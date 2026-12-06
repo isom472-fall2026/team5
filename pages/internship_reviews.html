@@ -34,6 +34,16 @@
     .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .filter label { font-weight: 600; }
     select { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); }
+    .card { border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 18px 20px; display: grid; gap: 12px; box-shadow: 0 1px 4px rgba(15,31,61,.06); }
+    .evaluation-form { display: grid; gap: 12px; }
+    .evaluation-form label { display: grid; gap: 6px; font-weight: 600; }
+    .evaluation-form select { width: 100%; }
+    .evaluation-form textarea { width: 100%; font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); }
+    .evaluation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.action { border: 0; border-radius: 8px; padding: 9px 14px; background: var(--navy); color: var(--white); font: inherit; font-weight: 600; cursor: pointer; }
+    button.action:disabled { opacity: .6; cursor: wait; }
+    .evaluation-status { color: var(--muted); }
+    .evaluation-status.error { color: #8a1c1c; background: transparent; padding: 0; }
     .sites { list-style: none; display: grid; gap: 14px; }
     .site { border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 16px 20px; display: grid; gap: 10px; box-shadow: 0 1px 4px rgba(15,31,61,.06); }
     .site-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -65,6 +75,47 @@
     <h1>Internship Site Reviews</h1>
     <p class="hint">Ratings and comments that previous interns left about each training site. Reviewer names and student IDs are never shown.</p>
 
+    <section class="card" id="evaluation-box" aria-labelledby="evaluation-title" hidden>
+      <h2 id="evaluation-title">Evaluate your training site and supervisor</h2>
+      <p class="hint" id="evaluation-context"></p>
+      <div id="evaluation-summary" hidden>
+        <h3>Your submitted evaluation</h3>
+        <p id="evaluation-ratings"></p>
+        <p id="evaluation-comment"></p>
+        <button class="action" id="edit-evaluation" type="button">Edit</button>
+      </div>
+      <form class="evaluation-form" id="evaluation-form" hidden>
+        <label for="site-rating">Training site rating (1 to 5)
+          <select id="site-rating" name="site_rating" required>
+            <option value="">Choose a rating</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label for="supervisor-rating">Supervisor rating (1 to 5)
+          <select id="supervisor-rating" name="supervisor_rating" required>
+            <option value="">Choose a rating</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label for="evaluation-comment-input">Feedback
+          <textarea id="evaluation-comment-input" name="feedback_comments" rows="5" required></textarea>
+        </label>
+        <div class="evaluation-actions">
+          <button class="action" id="save-evaluation" type="submit">Submit evaluation</button>
+          <button class="action" id="cancel-edit" type="button" hidden>Cancel</button>
+        </div>
+      </form>
+      <p class="evaluation-status" id="evaluation-status" role="status" aria-live="polite"></p>
+    </section>
+
     <p id="status-text" class="hint" role="status">Loading reviews...</p>
     <p id="error-box" class="error" role="alert" hidden></p>
 
@@ -82,6 +133,7 @@
     // Database names (see db/schema.sql)
     const PLACE_TABLE = "employmentplace";
     const REVIEWS_FUNCTION = "get_site_reviews"; // returns reviews without student_id
+    const EVALUATION_TABLE = "internshipevaluation";
     const LOAD_ERROR = "Could not load reviews. Please try again.";
 
     const statusText = document.getElementById("status-text");
@@ -89,8 +141,24 @@
     const filterBox = document.getElementById("filter-box");
     const siteFilter = document.getElementById("site-filter");
     const siteList = document.getElementById("site-list");
+    const evaluationBox = document.getElementById("evaluation-box");
+    const evaluationContext = document.getElementById("evaluation-context");
+    const evaluationSummary = document.getElementById("evaluation-summary");
+    const evaluationRatings = document.getElementById("evaluation-ratings");
+    const evaluationComment = document.getElementById("evaluation-comment");
+    const evaluationForm = document.getElementById("evaluation-form");
+    const evaluationStatus = document.getElementById("evaluation-status");
+    const siteRatingInput = document.getElementById("site-rating");
+    const supervisorRatingInput = document.getElementById("supervisor-rating");
+    const feedbackInput = document.getElementById("evaluation-comment-input");
+    const saveEvaluationButton = document.getElementById("save-evaluation");
+    const editEvaluationButton = document.getElementById("edit-evaluation");
+    const cancelEditButton = document.getElementById("cancel-edit");
 
     let sites = [];
+    let supabaseClient;
+    let studentAssignment;
+    let studentEvaluation;
 
     function isEmpty(value) {
       return value === null || value === undefined || String(value).trim() === "";
@@ -111,6 +179,10 @@
     function validRating(value) {
       const n = Number(value);
       return Number.isInteger(n) && n >= 1 && n <= 5;
+    }
+
+    function validId(value) {
+      return Number.isInteger(Number(value)) && Number(value) > 0;
     }
 
     function stars(rating) {
@@ -185,21 +257,161 @@
       siteList.replaceChildren(...shown.map(buildSite));
     }
 
+    function showEvaluationError(message) {
+      evaluationStatus.textContent = message;
+      evaluationStatus.classList.add("error");
+    }
+
+    function showEvaluation(evaluation) {
+      studentEvaluation = evaluation;
+      evaluationSummary.hidden = false;
+      evaluationForm.hidden = true;
+      evaluationRatings.textContent = "Training site rating: " + evaluation.site_rating + " / 5; supervisor rating: " + evaluation.supervisor_rating + " / 5";
+      evaluationComment.textContent = clean(evaluation.feedback_comments);
+      evaluationStatus.textContent = "";
+      evaluationStatus.classList.remove("error");
+    }
+
+    function startEvaluationEdit() {
+      evaluationSummary.hidden = true;
+      evaluationForm.hidden = false;
+      siteRatingInput.value = studentEvaluation ? String(studentEvaluation.site_rating) : "";
+      supervisorRatingInput.value = studentEvaluation ? String(studentEvaluation.supervisor_rating) : "";
+      feedbackInput.value = studentEvaluation ? clean(studentEvaluation.feedback_comments) : "";
+      cancelEditButton.hidden = !studentEvaluation;
+      saveEvaluationButton.textContent = studentEvaluation ? "Save changes" : "Submit evaluation";
+      evaluationStatus.textContent = "";
+      evaluationStatus.classList.remove("error");
+    }
+
+    async function loadStudentEvaluation(user) {
+      const { data: student, error: studentError } = await supabaseClient
+        .from("student")
+        .select("student_id, internship_cycle_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (studentError) {
+        evaluationBox.hidden = false;
+        showEvaluationError("Could not check your student record: " + studentError.message);
+        return;
+      }
+      if (!student) return;
+
+      evaluationBox.hidden = false;
+      if (!validId(student.student_id) || !validId(student.internship_cycle_id)) {
+        evaluationContext.textContent = "Your training site and supervisor assignment could not be found. Please contact the field training office.";
+        return;
+      }
+
+      const { data: cycle, error: cycleError } = await supabaseClient
+        .from("internshipcycle")
+        .select("cycle_id, place_name, professor_id")
+        .eq("cycle_id", Number(student.internship_cycle_id))
+        .maybeSingle();
+
+      if (cycleError) {
+        showEvaluationError("Could not load your training site and supervisor assignment: " + cycleError.message);
+        return;
+      }
+      if (!cycle || isEmpty(cycle.place_name) || !validId(cycle.professor_id)) {
+        evaluationContext.textContent = "Your training site and supervisor assignment could not be found. Please contact the field training office.";
+        return;
+      }
+
+      studentAssignment = {
+        student_id: Number(student.student_id),
+        place_name: clean(cycle.place_name),
+        professor_id: Number(cycle.professor_id)
+      };
+      evaluationContext.textContent = "Assigned training site: " + studentAssignment.place_name + ". Submit your evaluation after completing your internship.";
+
+      const { data: evaluation, error: evaluationError } = await supabaseClient
+        .from(EVALUATION_TABLE)
+        .select("evaluation_id, site_rating, supervisor_rating, feedback_comments")
+        .eq("student_id", studentAssignment.student_id)
+        .eq("place_name", studentAssignment.place_name)
+        .eq("professor_id", studentAssignment.professor_id)
+        .order("evaluation_id", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (evaluationError) {
+        showEvaluationError("Could not load your evaluation: " + evaluationError.message);
+        return;
+      }
+
+      if (evaluation) {
+        showEvaluation(evaluation);
+      } else {
+        evaluationForm.hidden = false;
+      }
+    }
+
+    async function saveEvaluation(event) {
+      event.preventDefault();
+      const siteRating = Number(siteRatingInput.value);
+      const supervisorRating = Number(supervisorRatingInput.value);
+      const feedbackComments = feedbackInput.value.trim();
+
+      if (!validRating(siteRating) || !validRating(supervisorRating) || !feedbackComments) {
+        showEvaluationError("Choose a rating from 1 to 5 for both fields and enter feedback.");
+        return;
+      }
+
+      evaluationStatus.textContent = "";
+      evaluationStatus.classList.remove("error");
+      saveEvaluationButton.disabled = true;
+      const values = {
+        site_rating: siteRating,
+        supervisor_rating: supervisorRating,
+        feedback_comments: feedbackComments
+      };
+
+      try {
+        const request = studentEvaluation
+          ? supabaseClient.from(EVALUATION_TABLE).update(values).eq("evaluation_id", studentEvaluation.evaluation_id)
+          : supabaseClient.from(EVALUATION_TABLE).insert({
+            ...values,
+            student_id: studentAssignment.student_id,
+            place_name: studentAssignment.place_name,
+            professor_id: studentAssignment.professor_id
+          });
+        const { data, error } = await request
+          .select("evaluation_id, site_rating, supervisor_rating, feedback_comments")
+          .single();
+
+        if (error) {
+          showEvaluationError("Could not save your evaluation: " + error.message);
+          return;
+        }
+
+        showEvaluation(data);
+        evaluationStatus.textContent = "Your evaluation was saved.";
+      } catch (error) {
+        console.error(error);
+        showEvaluationError("Could not save your evaluation. Please try again.");
+      } finally {
+        saveEvaluationButton.disabled = false;
+      }
+    }
+
     async function init() {
       if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined" || !window.supabase) {
         showError(LOAD_ERROR);
         return;
       }
-      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       try {
         const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
         const user = sessionData && sessionData.session ? sessionData.session.user : null;
         if (sessionError || !user) {
-          statusText.innerHTML = 'You are not signed in. <a href="../index.html">Sign in</a> to read internship site reviews.';
+          statusText.innerHTML = 'You are not signed in. <a href="../index.html">Sign in</a> to read internship site reviews and submit your evaluation.';
           return;
         }
 
+        await loadStudentEvaluation(user);
         const [placesResult, reviewsResult] = await Promise.all([
           supabaseClient.from(PLACE_TABLE).select("place_name, sector").eq("is_approved", true).order("place_name"),
           supabaseClient.rpc(REVIEWS_FUNCTION)
@@ -249,6 +461,20 @@
     }
 
     siteFilter.addEventListener("change", render);
+    evaluationForm.addEventListener("submit", saveEvaluation);
+    evaluationForm.addEventListener("invalid", () => {
+      showEvaluationError("Choose a rating from 1 to 5 for both fields and enter feedback.");
+    }, true);
+    editEvaluationButton.addEventListener("click", startEvaluationEdit);
+    cancelEditButton.addEventListener("click", () => {
+      if (studentEvaluation) {
+        showEvaluation(studentEvaluation);
+      } else {
+        evaluationForm.reset();
+        evaluationStatus.textContent = "";
+        cancelEditButton.hidden = true;
+      }
+    });
     init();
 
     // Side menu
