@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accepted students | Field Training</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <style>
+       :root {
+      --navy: #002856;
+      --gold: #F8D81B;
+      --line: #DBD9DA;
+      --muted: #5a6785;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6f3; color: #202b27; font-family: "Segoe UI", sans-serif; }
+    header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 4px solid var(--gold); background: var(--navy); color: #fff; }
+    #menuToggle { border: 0; background: none; color: inherit; font-size: 24px; cursor: pointer; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 28px auto; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .panel-heading, .panel-body { padding: 20px 24px; }
+    .panel-heading { border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 22px; }
+    .intro { margin: 6px 0 0; color: var(--muted); }
+    .panel-body { display: grid; gap: 16px; }
+    .message { margin: 0; padding: 12px 14px; border-radius: 6px; }
+    .message.info { background: #edf2f8; color: #263d65; }
+    .message.error { background: #fdecec; color: #8a1c1c; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f4f6f3; color: var(--navy); white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .muted { color: var(--muted); }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 24px); margin: 16px auto; }
+      .panel-heading, .panel-body { padding: 16px; }
+      h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="menuToggle" type="button" aria-label="Open navigation">&#9776;</button>
+    <strong>Internship Platform</strong>
+  </header>
+  <div id="sidebar"></div>
+  <script src="../js/sidebar.js"></script>
+  <div class="overlay" id="overlay"></div>
+
+  <main>
+    <section class="panel" aria-labelledby="page-heading">
+      <div class="panel-heading">
+        <h1 id="page-heading" tabindex="-1">Accepted students</h1>
+        <p id="page-intro" class="intro">Students who accepted a placement at your training site.</p>
+      </div>
+      <div class="panel-body">
+        <p id="page-status" class="message info" role="status" aria-live="polite">Checking your sign-in status...</p>
+        <p id="page-error" class="message error" role="alert" hidden></p>
+
+        <div id="student-content" hidden>
+          <p id="empty-message" class="message info" hidden>No accepted students yet.</p>
+          <div id="table-wrap" class="table-wrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Student</th>
+                  <th scope="col">Major</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Phone</th>
+                </tr>
+              </thead>
+              <tbody id="student-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const statusBox = document.getElementById("page-status");
+    const errorBox = document.getElementById("page-error");
+    const pageIntro = document.getElementById("page-intro");
+    const studentContent = document.getElementById("student-content");
+    const emptyMessage = document.getElementById("empty-message");
+    const tableWrap = document.getElementById("table-wrap");
+    const studentRows = document.getElementById("student-rows");
+
+    function showError(message) {
+      statusBox.hidden = true;
+      studentContent.hidden = true;
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    function contactText(value, shareContact) {
+      if (!shareContact) return "Not shared";
+      const text = value == null ? "" : String(value).trim();
+      return text || "Not provided";
+    }
+
+    function addCell(row, text) {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      row.append(cell);
+    }
+
+    function renderStudents(students) {
+      studentRows.replaceChildren();
+      students.forEach((student) => {
+        const row = document.createElement("tr");
+        addCell(row, student.name || "Unnamed student");
+        addCell(row, student.major || "Not provided");
+        addCell(row, contactText(student.student_email, student.share_contact === true));
+        addCell(row, contactText(student.phone_number, student.share_contact === true));
+        studentRows.append(row);
+      });
+    }
+
+    async function loadAcceptedStudents() {
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) {
+        console.error(sessionError);
+        showError("Could not check your sign-in status. Refresh the page to try again.");
+        return;
+      }
+
+      const user = sessionData?.session?.user;
+      if (!user) {
+        statusBox.innerHTML = 'You are not signed in. <a href="../index.html">Sign in</a> to view accepted students.';
+        return;
+      }
+
+      const { data: place, error: placeError } = await supabaseClient
+        .from("employmentplace")
+        .select("place_name")
+        .eq("user_id", user.id)
+        .order("place_name")
+        .limit(1)
+        .maybeSingle();
+
+      if (placeError) {
+        console.error(placeError);
+        showError("Could not check your training-site account. Please try again later.");
+        return;
+      }
+      if (!place) {
+        statusBox.textContent = "This page is for training-site accounts.";
+        return;
+      }
+
+      pageIntro.textContent = "Students whose applications to " + place.place_name + " were approved.";
+      const { data, error } = await supabaseClient.rpc("get_accepted_students_for_employer");
+      if (error) {
+        console.error(error);
+        showError("Could not load accepted students. Please try again later.");
+        return;
+      }
+
+      statusBox.hidden = true;
+      studentContent.hidden = false;
+      const students = Array.isArray(data) ? data : [];
+      if (students.length === 0) {
+        emptyMessage.hidden = false;
+        tableWrap.hidden = true;
+        return;
+      }
+
+      renderStudents(students);
+      emptyMessage.hidden = true;
+      tableWrap.hidden = false;
+    }
+
+    loadAcceptedStudents();
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    document.getElementById("menuToggle").addEventListener("click", () => {
+      sidebar.classList.add("open");
+      overlay.classList.add("active");
+    });
+    document.getElementById("closeSidebar").addEventListener("click", () => {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("active");
+    });
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("active");
+    });
+  </script>
+</body>
+</html>

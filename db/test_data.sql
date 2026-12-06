@@ -165,6 +165,8 @@ BEGIN
     VALUES (v_amina, v_app_id, 'Your internship application to ' || v_main_place || ' was approved. Note: Welcome to the IT team.');
     INSERT INTO public.internshipapplication (student_id, place_name, status)
     VALUES (v_amina, 'Sample National Oil Company', 'Pending');
+    INSERT INTO public.internshipapplication (student_id, place_name, status, decision_note, decided_at)
+    VALUES (v_s2, v_main_place, 'Rejected', 'Sample rejection for testing.', now() - interval '20 days');
 
     ------------------------------------------------------------------
     -- 9. Company channels (#39), announcements (#36), certificate (#26), inquiry (#38)

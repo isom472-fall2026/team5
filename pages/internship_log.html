@@ -213,7 +213,7 @@
           cell.textContent = value;
           row.append(cell);
         }
-        if (isProfessor) {
+        if (isWorkplaceSupervisor) {
           const actionCell = document.createElement("td");
           if ((log.approval_status || "Pending") === "Pending") {
             const approve = document.createElement("button");
@@ -271,9 +271,9 @@
       renderAttendance(data);
     }
 
-    // Story #34: the supervising professor approves or rejects a student's Pending log
+    // Story #34: the workplace supervisor at the training site approves or rejects a student's Pending log
     async function reviewLog(log, decision, button) {
-      if (!isProfessor || !["Approved", "Rejected"].includes(decision)) return;
+      if (!isWorkplaceSupervisor || !["Approved", "Rejected"].includes(decision)) return;
       if (!Number.isInteger(log.log_id) || log.log_id <= 0) {
         showStatus("This attendance record has an invalid id, so it was not updated.", "danger");
         return;
@@ -300,7 +300,7 @@
           .select("log_id");
         if (error) throw error;
         if (!data || !data.length) {
-          showStatus("This record was not updated. It may already be reviewed, or the student is not in your internship cycle.", "warning");
+          showStatus("This record was not updated. It may already be reviewed, or the student is not assigned to your training site.", "warning");
           await loadAttendance();
           return;
         }
@@ -506,8 +506,7 @@
 
       if (isProfessor) {
         studentColumn.hidden = false;
-        document.getElementById("action-column").hidden = false;
-        attendanceIntro.textContent = "Review the hours your students logged. Approve or reject each Pending record.";
+        attendanceIntro.textContent = "View the hours your students logged and whether their training site approved them.";
       } else if (isWorkplaceSupervisor) {
         timeOptions(document.getElementById("attendance-check-in"));
         timeOptions(document.getElementById("attendance-check-out"));
@@ -518,7 +517,8 @@
         }
         attendanceForm.hidden = false;
         studentColumn.hidden = false;
-        attendanceIntro.textContent = "Record attendance for interns assigned to your training site.";
+        document.getElementById("action-column").hidden = false;
+        attendanceIntro.textContent = "Record attendance for your interns, and approve or reject the hours they logged.";
       } else {
         timeOptions(document.getElementById("log-check-in"));
         timeOptions(document.getElementById("log-check-out"));

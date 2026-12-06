@@ -18,11 +18,11 @@
     style.id = 'sidebar-styles';
     style.textContent = `
       :root {
-        --navy: #0f1f3d;
+        --navy: #002856;
         --navy-soft: #33415c;
-        --gold: #f2c230;
+        --yellow: #F8D81B;
         --white: #ffffff;
-        --line: #e3e8f0;
+        --line: #DBD9DA;
         --muted: #5a6785;
       }
       body > header {
@@ -126,16 +126,17 @@
   const HOME = { label: 'Home', href: 'index.html' };
   const SECTIONS = [
     { title: 'Placement', links: [
+            { label: 'Student Profile',        href: 'pages/update-student-profile.html' },
       { label: 'Training Opportunities', href: 'pages/training-opportunities.html' },
-      { label: 'Choose Internship Site', href: 'pages/internship-selection.html' },
       { label: 'Company Requirements',   href: 'pages/company-requirements.html' },
       { label: 'Manage Requirements',    href: 'pages/manage-requirements.html' },
+      { label: 'Choose Internship Site', href: 'pages/internship-selection.html' },
       { label: 'Application Status',     href: 'pages/application-notifications.html' },
-      { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html' },
       { label: 'Placement Details',      href: 'pages/placement-details.html' },
+      { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html' },
       { label: 'Company Channels',       href: 'chanel.html' },
       { label: 'Review Student Status',  href: 'pages/review-student-status.html' },
-      { label: 'Student Profile',        href: 'pages/update-student-profile.html' },
+      { label: 'Accepted Students',      href: 'pages/accepted-students.html' },
     ]},
     { title: 'Internship', links: [
       { label: 'Attendance',               href: 'pages/internship_log.html' },
@@ -150,6 +151,7 @@
     { title: 'Evaluation', links: [
       { label: 'Evaluation Criteria',  href: 'pages/evaluation-criteria.html' },
       { label: 'Site Reviews',         href: 'pages/internship_reviews.html' },
+      { label: 'Program Feedback',     href: 'pages/program-feedback.html' },
       { label: 'Grade and Evaluation', href: 'pages/internship_grade.html' },
       { label: 'My Certificate',       href: 'pages/certificate.html' },
     ]},
