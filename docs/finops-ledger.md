@@ -99,4 +99,5 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 
 | Story | Assistant used | What it used (tokens, requests, or your own estimate) | What we gave it (files, story, schema) | What we would do differently |
 |---|---|---|---|---|
+| Evaluate Training Site #25 | GPT6-Luna | 1 prompt; weekly limit 98% → 97%; token count unavailable | Issue #25 and reopening comment; AGENTS.md, db/schema.sql, pages/internship_reviews.html | Test the flow with a signed-in student against live Supabase; this session used mocked data for browser checks |
 |  |  |  |  |  |
