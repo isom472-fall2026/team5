@@ -35,31 +35,45 @@ TODO: This system addresses the frequent loss of daily evaluation forms
 ## Testing accounts
 
 For a new Supabase project, run `db/schema.sql`, then `db/seed.SQL`, then
-[`db/testing_accounts.sql`](db/testing_accounts.sql) in the SQL Editor. The schema script
-drops and recreates tables, so do not run it against a database with data you need to keep.
+[`db/testing_accounts.sql`](db/testing_accounts.sql), then
+[`db/test-accounts-one-osta-and-new-student.sql`](db/test-accounts-one-osta-and-new-student.sql)
+in the SQL Editor. The schema script drops and recreates tables, so do not run it against a
+database with data you need to keep.
 For an existing database, apply [`db/add-student-training-fields.sql`](db/add-student-training-fields.sql),
 [`db/issue-216-open-issues-per-site.sql`](db/issue-216-open-issues-per-site.sql), ensure the
-sample seed data is present, and then run the test-account script.
+sample seed data is present, then run the test-account script and
+[`db/test-accounts-one-osta-and-new-student.sql`](db/test-accounts-one-osta-and-new-student.sql).
+The new script keeps a single OSTA/coordinator account, removes the older
+`asma.coordinator@example.test` sign-in, and adds the unplaced student Noura Sample. It is
+safe to run again; rerunning resets Noura to the unplaced state but leaves the other student
+rows alone.
+
 To repair test logins created by an earlier version of the script, rerun
 [`db/testing_accounts.sql`](db/testing_accounts.sql) only; it resets the sample passwords and
 fills required Supabase Auth token fields. Do not rerun `db/seed.SQL` on an already seeded
 database.
 
-The script creates or updates password sign-ins, links the student and training-site
-accounts to their sample records, and links sample students to professor- and
+The test-account scripts create or update password sign-ins, link the student and training-site
+accounts to their sample records, and link sample students to professor- and
 coordinator-managed internship cycles. All credentials and records are test-only; never
 use them for real personal or production data.
 
 | Persona | Email | Password |
 |---|---|---|
 | Student — Amina Sample | `amina.sample.test@example.test` | `Student-7mK4!nR2pX9q` |
-| Coordinator — Dr. Asma Sample | `asma.coordinator.test@example.test` | `Coordinator-5H!tQ8mP2zR4` |
+| New student — Noura Sample (no placement) | `noura.sample.test@example.test` | `Student-6Q!mT9vR4xK2` |
+| OSTA / Coordinator — Dr. Asma Sample | `asma.coordinator.test@example.test` | `Coordinator-5H!tQ8mP2zR4` |
 | Supervising professor — Dr. Lina Sample | `lina.sample.test@example.test` | `Professor-4D!vN8cT3hR6` |
 | Internship site — Sample Technology Group | `training.test@example.test` | `InternSite-9K!bL5wV2xQ7` |
 
-The coordinator test account is represented by a `SupervisingProfessor` profile and can
-manage the cycle assigned to it. The current schema does not define a separate coordinator
-role or unrestricted coordinator permissions.
+The OSTA/coordinator test account is one shared sign-in represented by a
+`SupervisingProfessor` profile. It manages the internship cycle assigned to it. The current
+schema does not define a separate coordinator role or unrestricted coordinator permissions.
+
+Noura Sample starts with no placement, no site preference, and no applications. Sign in as
+Noura, use **Update Profile** to fill in her details, and use **Internship Selection** to
+choose a site. Then sign in as OSTA, open **Review Student Status**, and assign the site. That
+placement unlocks the remaining student pages through the #237 page lock.
 
 `AGENTS.md` holds the same rules, written for your AI assistant. You do not need to read
 it. Do not delete it.
