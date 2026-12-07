@@ -41,8 +41,8 @@ New stories:
 - #237 Unlock student pages based on the application status
 - #238 Training site sees the accepted student's details
 - #240 Show each role only the buttons and pages it can use
-- Use Kuwait University brand colours across the site
-
+- #241 Use Kuwait University brand colours across the site
+- 
 Changes to existing stories:
 - #34 Check-in / check-out limited to 7:30 AM – 3:00 PM
 - #31, #38 One shared OSTA / coordinator account and email
