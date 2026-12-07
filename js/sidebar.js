@@ -21,6 +21,7 @@
         --navy: #002856;
         --navy-soft: #33415c;
         --yellow: #F8D81B;
+        --gold: #F8D81B;
         --white: #ffffff;
         --line: #DBD9DA;
         --muted: #5a6785;
