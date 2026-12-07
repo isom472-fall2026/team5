@@ -149,6 +149,7 @@
       { label: 'Progress Summary', href: 'pages/progress-summary.html', roles: ['student'] },
       { label: 'Reported Issues',  href: 'pages/reported-issues.html', roles: ['student'] },
       { label: 'Open Issues by Site', href: 'pages/open-issues-by-site.html', roles: ['professor'] },
+      { label: 'Coordinator Dashboard', href: 'pages/coordinator-dashboard.html', roles: ['professor'] },
     ]},
     { title: 'Evaluation', links: [
       { label: 'Evaluation Criteria',  href: 'pages/evaluation-criteria.html' },

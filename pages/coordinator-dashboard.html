@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coordinator dashboard | Field Training</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <style>
+    :root {
+      --navy: #002856;
+      --gold: #F8D81B;
+      --line: #DBD9DA;
+      --muted: #5a6785;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6f3; color: #202b27; font-family: "Segoe UI", sans-serif; }
+    header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 4px solid var(--gold); background: var(--navy); color: #fff; }
+    #menuToggle { border: 0; background: none; color: inherit; font-size: 24px; cursor: pointer; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 28px auto; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .panel-heading, .panel-body { padding: 20px 24px; }
+    .panel-heading { border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 22px; }
+    .intro { margin: 6px 0 0; color: var(--muted); }
+    .panel-body { display: grid; gap: 16px; }
+    .message { margin: 0; padding: 12px 14px; border-radius: 6px; }
+    .message.info { background: #edf2f8; color: #263d65; }
+    .message.error { background: #fdecec; color: #8a1c1c; }
+    .message a { color: inherit; font-weight: bold; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .stat { border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 8px; padding: 18px; }
+    .stat .num { font-size: 34px; font-weight: bold; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+    .stat .label { margin-top: 6px; font-weight: bold; color: var(--navy); }
+    .stat .hint { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .follow-up { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; padding: 16px 18px; }
+    .follow-up h2 { margin: 0; font-size: 16px; color: var(--navy); }
+    .follow-up p { margin: 4px 0 0; color: var(--muted); }
+    .button { flex: 0 0 auto; padding: 10px 14px; border-radius: 6px; background: var(--navy); color: #fff; font-weight: bold; text-decoration: none; }
+    .button:hover, .button:focus { background: #063a73; }
+    .updated { margin: 0; color: var(--muted); font-size: 13px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 24px); margin: 16px auto; }
+      .panel-heading, .panel-body { padding: 16px; }
+      h1 { font-size: 19px; }
+      .follow-up { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="menuToggle" type="button" aria-label="Open navigation">&#9776;</button>
+    <strong>Internship Platform</strong>
+  </header>
+  <div id="sidebar"></div>
+  <script src="../js/sidebar.js"></script>
+  <div class="overlay" id="overlay"></div>
+
+  <main>
+    <section class="panel" aria-labelledby="page-heading">
+      <div class="panel-heading">
+        <h1 id="page-heading" tabindex="-1">Coordinator dashboard</h1>
+        <p class="intro">The placement status of every student in the field training programme.</p>
+      </div>
+      <div class="panel-body">
+        <p id="page-status" class="message info" role="status" aria-live="polite">Checking your sign-in status...</p>
+        <p id="page-error" class="message error" role="alert" hidden></p>
+        <p id="access-denied" class="message error" role="alert" hidden></p>
+
+        <div id="dashboard-content" hidden>
+          <div class="stats">
+            <article class="stat">
+              <div class="num" id="stat-accepted">0</div>
+              <div class="label">Students accepted</div>
+              <p class="hint">Final placement or an approved application</p>
+            </article>
+            <article class="stat">
+              <div class="num" id="stat-rejected">0</div>
+              <div class="label">Students rejected</div>
+              <p class="hint">No placement, with a rejected application</p>
+            </article>
+            <article class="stat">
+              <div class="num" id="stat-no-placement">0</div>
+              <div class="label">Students with no placement</div>
+              <p class="hint">Not accepted yet and no rejected application</p>
+            </article>
+            <article class="stat">
+              <div class="num" id="stat-pending-hours">0</div>
+              <div class="label">Hours waiting for approval</div>
+              <p class="hint">Daily attendance logs with a Pending status</p>
+            </article>
+          </div>
+
+          <div class="follow-up">
+            <div>
+              <h2>Looking for sites to follow up with?</h2>
+              <p>The Open Issues by Site page shows unresolved student issues for each training site.</p>
+            </div>
+            <a class="button" href="open-issues-by-site.html">Open Issues by Site</a>
+          </div>
+
+          <p id="updated" class="updated" hidden></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusBox = document.getElementById("page-status");
+    const errorBox = document.getElementById("page-error");
+    const accessDenied = document.getElementById("access-denied");
+    const dashboardContent = document.getElementById("dashboard-content");
+    const updated = document.getElementById("updated");
+    const ACCESS_MESSAGE = "This page is for the field training coordinator.";
+
+    function showError(message) {
+      statusBox.hidden = true;
+      dashboardContent.hidden = true;
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    function showAccessDenied() {
+      statusBox.hidden = true;
+      dashboardContent.hidden = true;
+      errorBox.hidden = true;
+      accessDenied.textContent = ACCESS_MESSAGE;
+      accessDenied.hidden = false;
+    }
+
+    function readCount(value) {
+      const number = Number(value);
+      return Number.isInteger(number) && number >= 0 ? number : null;
+    }
+
+    function readHours(value) {
+      const number = Number(value);
+      return Number.isFinite(number) && number >= 0 ? number : null;
+    }
+
+    function renderDashboard(row) {
+      const accepted = readCount(row && row.accepted_students);
+      const rejected = readCount(row && row.rejected_students);
+      const noPlacement = readCount(row && row.no_placement_students);
+      const pendingHours = readHours(row && row.pending_hours);
+      if (accepted === null || rejected === null || noPlacement === null || pendingHours === null) {
+        throw new Error("The dashboard summary has an invalid format.");
+      }
+
+      document.getElementById("stat-accepted").textContent = String(accepted);
+      document.getElementById("stat-rejected").textContent = String(rejected);
+      document.getElementById("stat-no-placement").textContent = String(noPlacement);
+      document.getElementById("stat-pending-hours").textContent =
+        pendingHours.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      statusBox.hidden = true;
+      dashboardContent.hidden = false;
+      updated.textContent = "Calculated from student, application and attendance records, as of " +
+        new Date().toLocaleString() + ".";
+      updated.hidden = false;
+    }
+
+    async function initialize() {
+      if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined" || !window.supabase) {
+        showError("Supabase is not configured, so the coordinator dashboard is unavailable.");
+        return;
+      }
+
+      try {
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        const user = sessionData && sessionData.session ? sessionData.session.user : null;
+        if (!user) {
+          statusBox.innerHTML = 'You are not signed in. <a href="../index.html">Sign in</a> to view the coordinator dashboard.';
+          return;
+        }
+
+        const { data: professor, error: professorError } = await supabaseClient
+          .from("supervisingprofessor")
+          .select("professor_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (professorError) throw professorError;
+        if (!professor) {
+          showAccessDenied();
+          return;
+        }
+
+        const { data, error } = await supabaseClient.rpc("get_coordinator_dashboard");
+        if (error) {
+          if (error.code === "42501" || /field training coordinator/i.test(error.message || "")) {
+            showAccessDenied();
+            return;
+          }
+          throw error;
+        }
+
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) throw new Error("The dashboard summary is empty.");
+        renderDashboard(row);
+      } catch (error) {
+        console.error("Could not load the coordinator dashboard", error);
+        showError("Could not load the coordinator dashboard. Please try again later.");
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
