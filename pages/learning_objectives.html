@@ -6,11 +6,11 @@
   <title>Learning objectives | Field Training</title>
   <style>
     :root {
-      --navy: #0f1f3d;
+      --navy: #002856;
       --navy-soft: #33415c;
-      --gold: #f2c230;
+      --gold: #F8D81B;
       --white: #ffffff;
-      --line: #e3e8f0;
+      --line: #DBD9DA;
       --muted: #5a6785;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -79,6 +79,13 @@
       <div class="counter"><span id="char-count">0</span> / 500</div>
       <button type="submit">Save</button>
     </form>
+
+    <!-- Supervising professor: review the objectives of their students (#35) -->
+    <section id="prof-card" class="card" hidden>
+      <h2>Your students' learning objectives</h2>
+      <p class="hint" id="prof-summary"></p>
+      <ul id="prof-list"></ul>
+    </section>
 
     <section id="review-card" class="card" hidden>
       <div class="objective-top">
@@ -153,7 +160,7 @@
       badge.textContent = current;
       badge.className = "status status-" + current.toLowerCase().replace(/ /g, "-");
       document.getElementById("current-objective").textContent = objective;
-      document.getElementById("review-actions").hidden = current !== "Pending";
+      document.getElementById("review-actions").hidden = isStudent || current !== "Pending";
       reviewCard.hidden = false;
     }
 
@@ -165,7 +172,8 @@
         .maybeSingle();
 
       if (error) {
-        showError("Could not load your learning objective: " + error.message);
+        console.error(error);
+        showError("We could not load your learning objective right now. Please refresh the page or try again later.");
         return;
       }
       const objective = data ? data[OBJECTIVE_COLUMN] : null;
@@ -174,6 +182,7 @@
       showReview(objective, data ? data[STATUS_COLUMN] : null);
     }
 
+    let isStudent = false;
     async function review(decision) {
       if (!["Approved", "Revision Suggested"].includes(decision)) return;
       const { error } = await supabaseClient
@@ -182,7 +191,8 @@
         .eq("student_id", studentId);
 
       if (error) {
-        showError("Could not update the review: " + error.message);
+        console.error(error);
+        showError("We could not save the review right now. Please try again.");
         return;
       }
       showSuccess("Objective status: " + decision + ".");
@@ -216,7 +226,8 @@
         .eq("student_id", studentId);
 
       if (error) {
-        showError("Could not save your learning objective: " + error.message);
+        console.error(error);
+        showError("We could not save your learning objective right now. Please check it is under 500 characters and try again.");
         return;
       }
 
@@ -225,6 +236,84 @@
         : "Saved without a learning objective. You can still continue with your application.");
       loadObjective();
     });
+
+    // ---------- Supervising professor view ----------
+    async function profReview(student, decision, buttons) {
+      if (!["Approved", "Revision Suggested"].includes(decision)) return;
+      if (!Number.isInteger(Number(student.student_id)) || Number(student.student_id) < 1) {
+        showError("This student's student_id is invalid, so the review was not saved.");
+        return;
+      }
+      buttons.forEach((b) => { b.disabled = true; });
+      const { data, error } = await supabaseClient
+        .from(STUDENT_TABLE)
+        .update({ [STATUS_COLUMN]: decision })
+        .eq("student_id", student.student_id)
+        .select("student_id");
+      if (error || !data || !data.length) {
+        if (error) console.error(error);
+        showError("The review could not be saved. Please try again, or contact the field training office.");
+        buttons.forEach((b) => { b.disabled = false; });
+        return;
+      }
+      showSuccess((student.name || "The student") + "'s objective: " + decision + ".");
+      loadProfessor();
+    }
+
+    async function loadProfessor() {
+      document.querySelector("main h1").textContent = "Students' Learning Objectives";
+      // RLS returns only the students in this professor's internship cycles
+      const { data, error } = await supabaseClient
+        .from(STUDENT_TABLE)
+        .select("student_id, name, " + OBJECTIVE_COLUMN + ", " + STATUS_COLUMN)
+        .order("name");
+      if (error) {
+        console.error(error);
+        showError("We could not load your students' learning objectives. Please try again later.");
+        return;
+      }
+      const rows = (data || []).filter((s) => !isEmpty(s[OBJECTIVE_COLUMN]));
+      const list = document.getElementById("prof-list");
+      list.replaceChildren();
+      const pending = rows.filter((s) => (s[STATUS_COLUMN] || "Pending") === "Pending").length;
+      document.getElementById("prof-summary").textContent = rows.length
+        ? rows.length + " objective" + (rows.length === 1 ? "" : "s") + " · " + pending + " waiting for your review"
+        : "None of your students has written a learning objective yet.";
+
+      rows.forEach((s) => {
+        const current = s[STATUS_COLUMN] || "Pending";
+        const li = document.createElement("li");
+        li.className = "objective";
+        const top = document.createElement("div");
+        top.className = "objective-top";
+        const name = document.createElement("strong");
+        name.textContent = s.name || "Student " + s.student_id;
+        const badge = document.createElement("span");
+        badge.className = "status status-" + current.toLowerCase().replace(/ /g, "-");
+        badge.textContent = current;
+        top.append(name, badge);
+        const text = document.createElement("p");
+        text.className = "objective-text";
+        text.textContent = s[OBJECTIVE_COLUMN];
+        li.append(top, text);
+        if (current === "Pending") {
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          const approve = document.createElement("button");
+          approve.type = "button"; approve.className = "small"; approve.textContent = "Approve";
+          const revise = document.createElement("button");
+          revise.type = "button"; revise.className = "small revise"; revise.textContent = "Suggest revision";
+          const both = [approve, revise];
+          approve.addEventListener("click", () => profReview(s, "Approved", both));
+          revise.addEventListener("click", () => profReview(s, "Revision Suggested", both));
+          actions.append(approve, revise);
+          li.append(actions);
+        }
+        list.append(li);
+      });
+      statusText.hidden = true;
+      document.getElementById("prof-card").hidden = false;
+    }
 
     async function init() {
       const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
@@ -235,15 +324,25 @@
         return;
       }
 
+      // Supervising professor? Show the review list instead of the student form
+      const { data: prof, error: profError } = await supabaseClient
+        .from("supervisingprofessor")
+        .select("professor_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (profError) console.error(profError);
+      if (prof) { await loadProfessor(); return; }
+
       const { data: student, error: studentError } = await supabaseClient
         .from(STUDENT_TABLE)
         .select("student_id")
         .eq("user_id", user.id)
-        .maybeSingle();
+        .order("student_id").limit(1).maybeSingle();
 
       if (studentError) {
         statusText.hidden = true;
-        showError("Could not check your student record: " + studentError.message);
+        console.error(studentError);
+        showError("We could not load your student record right now. Please refresh the page or try again later.");
         return;
       }
       if (!student || isEmpty(student.student_id) || !Number.isInteger(Number(student.student_id))) {
@@ -253,6 +352,7 @@
       }
 
       studentId = student.student_id;
+      isStudent = true;
       statusText.hidden = true;
       form.hidden = false;
       loadObjective();
