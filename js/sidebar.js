@@ -251,5 +251,9 @@
   const lockScript = document.createElement('script');
   lockScript.src = resolve('js/page-lock.js');
   document.body.appendChild(lockScript);
+    /* ── 10. Story #41: ask students once about notifications ── */
+  const notifyScript = document.createElement('script');
+  notifyScript.src = resolve('js/notify-prompt.js');
+  document.body.appendChild(notifyScript);
 })();
 
