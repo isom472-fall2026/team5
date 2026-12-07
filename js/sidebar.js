@@ -21,6 +21,7 @@
         --navy: #002856;
         --navy-soft: #33415c;
         --yellow: #F8D81B;
+        --gold: #F8D81B;
         --white: #ffffff;
         --line: #DBD9DA;
         --muted: #5a6785;
@@ -94,6 +95,7 @@
       .nav-arrow { font-size: 14px; transition: transform .2s; }
       .nav-section-btn[aria-expanded="true"] .nav-arrow { transform: rotate(90deg); }
       .nav-links[hidden] { display: none; }
+      .sidebar a[hidden], .sidebar .nav-section-btn[hidden] { display: none; }
       #closeSidebar {
         background: none;
         border: none;
@@ -126,40 +128,40 @@
   const HOME = { label: 'Home', href: 'index.html' };
   const SECTIONS = [
     { title: 'Placement', links: [
-            { label: 'Student Profile',        href: 'pages/update-student-profile.html' },
-      { label: 'Training Opportunities', href: 'pages/training-opportunities.html' },
-      { label: 'Company Requirements',   href: 'pages/company-requirements.html' },
-      { label: 'Manage Requirements',    href: 'pages/manage-requirements.html' },
-      { label: 'Choose Internship Site', href: 'pages/internship-selection.html' },
-      { label: 'Application Status',     href: 'pages/application-notifications.html' },
-      { label: 'Placement Details',      href: 'pages/placement-details.html' },
-      { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html' },
-      { label: 'Company Channels',       href: 'chanel.html' },
-      { label: 'Review Student Status',  href: 'pages/review-student-status.html' },
-      { label: 'Accepted Students',      href: 'pages/accepted-students.html' },
+            { label: 'Student Profile',        href: 'pages/update-student-profile.html', roles: ['student'] },
+      { label: 'Training Opportunities', href: 'pages/training-opportunities.html', roles: ['student', 'professor'] },
+      { label: 'Company Requirements',   href: 'pages/company-requirements.html', roles: ['student'] },
+      { label: 'Manage Requirements',    href: 'pages/manage-requirements.html', roles: ['site'] },
+      { label: 'Choose Internship Site', href: 'pages/internship-selection.html', roles: ['student'] },
+      { label: 'Application Status',     href: 'pages/application-notifications.html', roles: ['student'] },
+      { label: 'Placement Details',      href: 'pages/placement-details.html', roles: ['student'] },
+      { label: 'Acceptance Documents',   href: 'pages/acceptance-documents.html', roles: ['student', 'professor', 'site'] },
+      { label: 'Company Channels',       href: 'chanel.html', roles: ['student', 'professor', 'site'] },
+      { label: 'Review Student Status',  href: 'pages/review-student-status.html', roles: ['professor'] },
+      { label: 'Accepted Students',      href: 'pages/accepted-students.html', roles: ['site'] },
     ]},
     { title: 'Internship', links: [
-      { label: 'Attendance',               href: 'pages/internship_log.html' },
-      { label: 'Learning Objectives',      href: 'pages/learning_objectives.html' },
-      { label: 'University Notifications', href: 'pages/university-notifications.html' },
+      { label: 'Attendance',               href: 'pages/internship_log.html', roles: ['student', 'professor', 'site'] },
+      { label: 'Learning Objectives',      href: 'pages/learning_objectives.html', roles: ['student', 'professor'] },
+      { label: 'University Notifications', href: 'pages/university-notifications.html', roles: ['student'] },
     ]},
     { title: 'Reports', links: [
-      { label: 'Progress Summary', href: 'pages/progress-summary.html' },
-      { label: 'Reported Issues',  href: 'pages/reported-issues.html' },
-      { label: 'Open Issues by Site', href: 'pages/open-issues-by-site.html' },
-      { label: 'Coordinator Dashboard', href: 'pages/coordinator-dashboard.html' },
+      { label: 'Progress Summary', href: 'pages/progress-summary.html', roles: ['student'] },
+      { label: 'Reported Issues',  href: 'pages/reported-issues.html', roles: ['student'] },
+      { label: 'Open Issues by Site', href: 'pages/open-issues-by-site.html', roles: ['professor'] },
+      { label: 'Coordinator Dashboard', href: 'pages/coordinator-dashboard.html', roles: ['professor'] },
     ]},
     { title: 'Evaluation', links: [
       { label: 'Evaluation Criteria',  href: 'pages/evaluation-criteria.html' },
-      { label: 'Site Reviews',         href: 'pages/internship_reviews.html' },
-      { label: 'Program Feedback',     href: 'pages/program-feedback.html' },
-      { label: 'Grade and Evaluation', href: 'pages/internship_grade.html' },
-      { label: 'My Certificate',       href: 'pages/certificate.html' },
+      { label: 'Site Reviews',         href: 'pages/internship_reviews.html', roles: ['student'] },
+      { label: 'Program Feedback',     href: 'pages/program-feedback.html', roles: ['student', 'professor'] },
+      { label: 'Grade and Evaluation', href: 'pages/internship_grade.html', roles: ['student'] },
+      { label: 'My Certificate',       href: 'pages/certificate.html', roles: ['student', 'professor', 'site'] },
     ]},
     { title: 'Help', links: [
-      { label: 'Contact Supervisor', href: 'pages/contact.html' },
+      { label: 'Contact Supervisor', href: 'pages/contact.html', roles: ['student'] },
       { label: 'Contact Support',    href: 'pages/contact-support.html' },
-      { label: 'Privacy Settings',   href: 'privacy.html' },
+      { label: 'Privacy Settings',   href: 'privacy.html', roles: ['student'] },
     ]},
   ];
 
@@ -182,7 +184,9 @@
 
   function linkHtml(item, extraClass) {
     const classes = [extraClass, isCurrent(item.href) ? 'current' : ''].filter(Boolean).join(' ');
-    return `<a href="${resolve(item.href)}"${classes ? ` class="${classes}"` : ''}>${item.label}</a>`;
+    // links with roles stay hidden until we know the user has one of them
+    const roleAttr = item.roles ? ' data-roles="' + item.roles.join(' ') + '" hidden' : '';
+    return `<a href="${resolve(item.href)}"${classes ? ` class="${classes}"` : ''}${roleAttr}>${item.label}</a>`;
   }
 
   /* ── 6. Build the HTML ── */
@@ -248,13 +252,60 @@
   } else {
     setupListeners();
   }
-    /* ── 9. Story #237: lock student pages until the application is accepted ── */
+  /* ── 9. show each role only its own links ──
+   * The role comes from the table that holds the signed-in user's user_id:
+   * student, supervisingprofessor (professor and coordinator) or employmentplace (training site).
+   * Signed out, or the role cannot be loaded: only the links without roles stay visible. */
+  function showLinksFor(roles) {
+    const sidebar = document.querySelector('.sidebar#sidebar');
+    if (!sidebar) return;
+    sidebar.querySelectorAll('a[data-roles]').forEach(function (a) {
+      const allowed = a.getAttribute('data-roles').split(' ');
+      a.hidden = !allowed.some(function (r) { return roles.includes(r); });
+    });
+    sidebar.querySelectorAll('.nav-links').forEach(function (group) {
+      const hasLink = Array.from(group.querySelectorAll('a')).some(function (a) { return !a.hidden; });
+      const btn = sidebar.querySelector('[aria-controls="' + group.id + '"]');
+      if (btn) btn.hidden = !hasLink;
+      if (!hasLink) group.hidden = true;
+    });
+  }
+
+  async function loadRoles() {
+    showLinksFor([]);
+    if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_ANON_KEY === 'undefined' || !window.supabase) return;
+    try {
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data } = await db.auth.getSession();
+      const user = data && data.session ? data.session.user : null;
+      if (!user) return;
+
+      const checks = [
+        ['student', 'student', 'student_id'],
+        ['professor', 'supervisingprofessor', 'professor_id'],
+        ['site', 'employmentplace', 'place_id'],
+      ];
+      const results = await Promise.all(checks.map(function (c) {
+        return db.from(c[1]).select(c[2]).eq('user_id', user.id).limit(1);
+      }));
+      const roles = checks
+        .filter(function (c, i) { return !results[i].error && results[i].data && results[i].data.length > 0; })
+        .map(function (c) { return c[0]; });
+      showLinksFor(roles);
+    } catch (err) {
+      console.error('Menu role error:', err);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadRoles);
+  } else {
+    loadRoles();
+  }
+
+    /* ── 10. Story #237: lock student pages until the application is accepted ── */
   const lockScript = document.createElement('script');
   lockScript.src = resolve('js/page-lock.js');
   document.body.appendChild(lockScript);
-    /* ── 10. Story #41: ask students once about notifications ── */
-  const notifyScript = document.createElement('script');
-  notifyScript.src = resolve('js/notify-prompt.js');
-  document.body.appendChild(notifyScript);
 })();
 
