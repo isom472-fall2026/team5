@@ -80,7 +80,7 @@
       <button type="submit">Save</button>
     </form>
 
-    <!-- Supervising professor: review the objectives of their students (#35) -->
+    <!-- Supervising professor: sees the objectives of their students (#35) -->
     <section id="prof-card" class="card" hidden>
       <h2>Your students' learning objectives</h2>
       <p class="hint" id="prof-summary"></p>
@@ -151,10 +151,9 @@
 
     function showReview(objective, status) {
       // The supervisor only reviews an objective that was actually provided.
-      if (isEmpty(objective)) {
-        reviewCard.hidden = true;
-        return;
-      }
+      // Objectives are shared with the supervisor without an approval step
+      reviewCard.hidden = true;
+      if (isEmpty(objective)) return;
       const current = status || "Pending";
       const badge = document.getElementById("review-status");
       badge.textContent = current;
@@ -221,7 +220,7 @@
         .from(STUDENT_TABLE)
         .update({
           [OBJECTIVE_COLUMN]: result || null,
-          [STATUS_COLUMN]: result ? "Pending" : null
+          [STATUS_COLUMN]: null
         })
         .eq("student_id", studentId);
 
@@ -232,40 +231,18 @@
       }
 
       showSuccess(result
-        ? "Learning objective saved. Your supervisor will review it."
+        ? "Learning objective saved. Your supervising professor can now see it."
         : "Saved without a learning objective. You can still continue with your application.");
       loadObjective();
     });
 
     // ---------- Supervising professor view ----------
-    async function profReview(student, decision, buttons) {
-      if (!["Approved", "Revision Suggested"].includes(decision)) return;
-      if (!Number.isInteger(Number(student.student_id)) || Number(student.student_id) < 1) {
-        showError("This student's student_id is invalid, so the review was not saved.");
-        return;
-      }
-      buttons.forEach((b) => { b.disabled = true; });
-      const { data, error } = await supabaseClient
-        .from(STUDENT_TABLE)
-        .update({ [STATUS_COLUMN]: decision })
-        .eq("student_id", student.student_id)
-        .select("student_id");
-      if (error || !data || !data.length) {
-        if (error) console.error(error);
-        showError("The review could not be saved. Please try again, or contact the field training office.");
-        buttons.forEach((b) => { b.disabled = false; });
-        return;
-      }
-      showSuccess((student.name || "The student") + "'s objective: " + decision + ".");
-      loadProfessor();
-    }
-
     async function loadProfessor() {
       document.querySelector("main h1").textContent = "Students' Learning Objectives";
       // RLS returns only the students in this professor's internship cycles
       const { data, error } = await supabaseClient
         .from(STUDENT_TABLE)
-        .select("student_id, name, " + OBJECTIVE_COLUMN + ", " + STATUS_COLUMN)
+        .select("student_id, name, " + OBJECTIVE_COLUMN)
         .order("name");
       if (error) {
         console.error(error);
@@ -275,40 +252,19 @@
       const rows = (data || []).filter((s) => !isEmpty(s[OBJECTIVE_COLUMN]));
       const list = document.getElementById("prof-list");
       list.replaceChildren();
-      const pending = rows.filter((s) => (s[STATUS_COLUMN] || "Pending") === "Pending").length;
       document.getElementById("prof-summary").textContent = rows.length
-        ? rows.length + " objective" + (rows.length === 1 ? "" : "s") + " · " + pending + " waiting for your review"
+        ? rows.length + " student" + (rows.length === 1 ? " has" : "s have") + " written a learning objective."
         : "None of your students has written a learning objective yet.";
 
       rows.forEach((s) => {
-        const current = s[STATUS_COLUMN] || "Pending";
         const li = document.createElement("li");
         li.className = "objective";
-        const top = document.createElement("div");
-        top.className = "objective-top";
         const name = document.createElement("strong");
         name.textContent = s.name || "Student " + s.student_id;
-        const badge = document.createElement("span");
-        badge.className = "status status-" + current.toLowerCase().replace(/ /g, "-");
-        badge.textContent = current;
-        top.append(name, badge);
         const text = document.createElement("p");
         text.className = "objective-text";
         text.textContent = s[OBJECTIVE_COLUMN];
-        li.append(top, text);
-        if (current === "Pending") {
-          const actions = document.createElement("div");
-          actions.className = "actions";
-          const approve = document.createElement("button");
-          approve.type = "button"; approve.className = "small"; approve.textContent = "Approve";
-          const revise = document.createElement("button");
-          revise.type = "button"; revise.className = "small revise"; revise.textContent = "Suggest revision";
-          const both = [approve, revise];
-          approve.addEventListener("click", () => profReview(s, "Approved", both));
-          revise.addEventListener("click", () => profReview(s, "Revision Suggested", both));
-          actions.append(approve, revise);
-          li.append(actions);
-        }
+        li.append(name, text);
         list.append(li);
       });
       statusText.hidden = true;
