@@ -53,7 +53,7 @@ use them for real personal or production data.
 | Persona | Email | Password |
 |---|---|---|
 | Student — Amina Sample | `amina.sample.test@example.test` | `Student-7mK4!nR2pX9q` |
-| Coordinator — Dr. Asma Sample | `asma.coordinator.test@example.test` | `Coordinator-5H!tQ8mP2zR4` |
+| Student (waiting for a decision) | noura.sample.test@example.test | Student-6Q!mT9vR4xK2 | 
 | Supervising professor — Dr. Lina Sample | `lina.sample.test@example.test` | `Professor-4D!vN8cT3hR6` |
 | Internship site — Sample Technology Group | `training.test@example.test` | `InternSite-9K!bL5wV2xQ7` |
 
