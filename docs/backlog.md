@@ -106,4 +106,45 @@ the story ID, the title, who built it, and what happened to it.
 
 | Story | Title | Who | State at the tag |
 |---|---|---|---|
-|  |  |  |  |
+| #12 | Submit Weekly Progress Report | Done (kept in the system; OSTA will not use it with students for now) |
+| #13 | View Approved Training Opportunities | Done |
+| #15 | View Placement Details | Done |
+| #16 | Submit Final Internship Report | Not planned |
+| #18 | View Available Internship Cycles | Done |
+| #19 | Report Internship Issues | Done |
+| #20 | View Company Requirements | Done |
+| #21 | View Evaluation Criteria | Done |
+| #22 | View Internship Attendance Logs | Done |
+| #23 | View Student Profile Information | Done |
+| #25 | Evaluate Training Site | Done (Phase 6, client approved) |
+| #26 | Request Internship Certificate | Done (Phase 6, client approved) |
+| #30 | Provide Student Information for Sign In | Done |
+| #31 | View Contact Information for Support | Done |
+| #32 | Mark Sick Leave with Medical Certificate | Removed (client said not needed) |
+| #33 | Select Preferred Internship Sites | Done |
+| #34 | Log Daily Internship Hours | Done (Phase 6: training site approves, 7:30–3:00) |
+| #35 | Optionally Define Learning Objectives | Done (Phase 6) |
+| #36 | Receive Internship-Related University Notifications | Done |
+| #37 | Select Suitable Internship Site | Done |
+| #38 | Contact Supervisor or Coordinator | Done |
+| #39 | Create Company-Specific Internship Channels | Done (kept in the system; OSTA will not use it with students for now) |
+| #40 | Manage Personal Data Privacy | Done (Phase 6) |
+| #41 | Prompt for Notification Permissions | Done (Phase 6) |
+| #42 | Receive Application Status Notifications | Done |
+| #43 | View Internship Site Reviews | Done (client approved) |
+| #44 | View Internship Grade and Evaluation | Done (Phase 6) |
+| #46 | Access Main Navigation Menu | Done |
+| #47 | Review Student Internship Status | Done |
+| #48 | Manage Internship Company Requirements | Done (Phase 6) |
+| #49 | Attach Acceptance Documents to Channels | Done (Phase 6, client approved) |
+| #54 | Provide Feedback on Internship Experience | Done (Phase 6) |
+| #140 | View Reported Issues and Their Status | Done |
+| #141 | View Internship Progress Summary | Done |
+| #216 | View open issues per training site (analytics) | Done |
+| #237 | Unlock student pages based on the application status | Done (Phase 6, client request) |
+| #238 | Training site sees the accepted student's details | Done (Phase 6, client request) |
+| #239 | Coordinator dashboard | Done (Phase 6) |
+| #240 | Show each role only the buttons it can use | Done (Phase 6, client request) |
+| #241 | Use Kuwait University brand colours across the site | Done (Phase 6, client request) |
+
+**Postponed by the client:** Microsoft Teams notifications (no Teams API available). See scope-changes.md.
