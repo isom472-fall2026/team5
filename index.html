@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,11 +7,11 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     :root {
-      --navy: #0f1f3d;
+      --navy: #002856;
       --navy-soft: #33415c;
-      --gold: #f2c230;
+      --gold: #F8D81B;
       --white: #ffffff;
-      --line: #e3e8f0;
+      --line: #DBD9DA;
       --muted: #5a6785;
       color-scheme: light;
       font-family: "Segoe UI", sans-serif;
@@ -32,44 +32,9 @@
       Pure CSS conic-gradient sunburst: alternating gold shades
       produce sharp crisp rays with zero image scaling artefacts.
     */
+    /* Sign-in screen: plain white page (client asked for less yellow) */
     body.show-sunburst {
-      background-color: #f2c230;
-      background-image:
-        conic-gradient(
-          from 0deg at 50% 60%,
-          #f2c230 0deg,   #e8b41e 6deg,
-          #f2c230 12deg,  #e8b41e 18deg,
-          #f2c230 24deg,  #e8b41e 30deg,
-          #f2c230 36deg,  #e8b41e 42deg,
-          #f2c230 48deg,  #e8b41e 54deg,
-          #f2c230 60deg,  #e8b41e 66deg,
-          #f2c230 72deg,  #e8b41e 78deg,
-          #f2c230 84deg,  #e8b41e 90deg,
-          #f2c230 96deg,  #e8b41e 102deg,
-          #f2c230 108deg, #e8b41e 114deg,
-          #f2c230 120deg, #e8b41e 126deg,
-          #f2c230 132deg, #e8b41e 138deg,
-          #f2c230 144deg, #e8b41e 150deg,
-          #f2c230 156deg, #e8b41e 162deg,
-          #f2c230 168deg, #e8b41e 174deg,
-          #f2c230 180deg, #e8b41e 186deg,
-          #f2c230 192deg, #e8b41e 198deg,
-          #f2c230 204deg, #e8b41e 210deg,
-          #f2c230 216deg, #e8b41e 222deg,
-          #f2c230 228deg, #e8b41e 234deg,
-          #f2c230 240deg, #e8b41e 246deg,
-          #f2c230 252deg, #e8b41e 258deg,
-          #f2c230 264deg, #e8b41e 270deg,
-          #f2c230 276deg, #e8b41e 282deg,
-          #f2c230 288deg, #e8b41e 294deg,
-          #f2c230 300deg, #e8b41e 306deg,
-          #f2c230 312deg, #e8b41e 318deg,
-          #f2c230 324deg, #e8b41e 330deg,
-          #f2c230 336deg, #e8b41e 342deg,
-          #f2c230 348deg, #e8b41e 354deg,
-          #f2c230 360deg
-        );
-      background-attachment: fixed;
+      background: #ffffff;
     }
 
     /* ── Header ── */
@@ -313,7 +278,9 @@
       border: 0 !important;
       border-radius: 18px !important;
       background: #fff;
-      box-shadow: 0 24px 70px rgba(15,31,61,.22);
+      border: 1px solid var(--line) !important;
+      box-shadow: 0 12px 32px rgba(0,40,86,.10);
+      overflow: hidden;
     }
 
     .auth-section[hidden] { display: none; }
@@ -325,42 +292,12 @@
       justify-content: space-between;
       overflow: hidden;
       padding: 44px 40px;
-      background:
-        radial-gradient(circle at 88% 10%, rgba(255,255,255,.24), transparent 25%),
-        conic-gradient(
-          from 0deg at 50% 100%,
-          #f4ca37 0deg, #e9b923 7deg,
-          #f4ca37 14deg, #e9b923 21deg,
-          #f4ca37 28deg, #e9b923 35deg,
-          #f4ca37 42deg, #e9b923 49deg,
-          #f4ca37 56deg, #e9b923 63deg,
-          #f4ca37 70deg, #e9b923 77deg,
-          #f4ca37 84deg, #e9b923 91deg,
-          #f4ca37 98deg, #e9b923 105deg,
-          #f4ca37 112deg, #e9b923 119deg,
-          #f4ca37 126deg, #e9b923 133deg,
-          #f4ca37 140deg, #e9b923 147deg,
-          #f4ca37 154deg, #e9b923 161deg,
-          #f4ca37 168deg, #e9b923 175deg,
-          #f4ca37 182deg, #e9b923 189deg,
-          #f4ca37 196deg, #e9b923 203deg,
-          #f4ca37 210deg, #e9b923 217deg,
-          #f4ca37 224deg, #e9b923 231deg,
-          #f4ca37 238deg, #e9b923 245deg,
-          #f4ca37 252deg, #e9b923 259deg,
-          #f4ca37 266deg, #e9b923 273deg,
-          #f4ca37 280deg, #e9b923 287deg,
-          #f4ca37 294deg, #e9b923 301deg,
-          #f4ca37 308deg, #e9b923 315deg,
-          #f4ca37 322deg, #e9b923 329deg,
-          #f4ca37 336deg, #e9b923 343deg,
-          #f4ca37 350deg, #e9b923 357deg,
-          #f4ca37 360deg
-        );
+      background: var(--gold);
       color: var(--navy);
     }
 
     .auth-intro::after {
+      display: none;
       position: absolute;
       right: -95px;
       bottom: -105px;
@@ -394,6 +331,13 @@
       z-index: 1;
       margin: auto 0;
       padding: 38px 0;
+    }
+
+    .auth-logo-osta {
+      display: block;
+      width: min(320px, 100%);
+      height: auto;
+      margin: 0 0 14px;
     }
 
     .auth-kicker {
@@ -516,9 +460,9 @@
     }
 
     .auth-section .form-control:focus {
-      border-color: #176b56;
+      border-color: var(--navy);
       background: #fff;
-      box-shadow: 0 0 0 4px rgba(23,107,86,.12);
+      box-shadow: 0 0 0 4px rgba(0,40,86,.12);
     }
 
     .auth-section form .mb-3 {
@@ -531,13 +475,13 @@
       min-height: 48px;
       border: 0;
       border-radius: 9px;
-      background: #176b56;
+      background: var(--navy);
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(23,107,86,.2);
+      box-shadow: 0 8px 20px rgba(0,40,86,.18);
     }
 
     .auth-section form > .btn-success:hover {
-      background: #115743;
+      background: var(--navy-soft);
       transform: translateY(-1px);
     }
 
@@ -555,7 +499,7 @@
       min-height: auto;
       padding: 2px 4px;
       border: 0;
-      color: #176b56;
+      color: var(--navy);
       font-size: 13px;
       font-weight: 700;
       text-decoration: none;
@@ -1380,6 +1324,8 @@
 
     #signed-in-label { max-width: 34vw; overflow-wrap: anywhere; font-size: 14px; }
     .header-auth-actions { display: flex; gap: 8px; }
+    #header-signup-button { background: var(--gold); border-color: var(--gold); color: var(--navy); font-weight: 700; }
+    #header-signup-button:hover { background: #ffffff; border-color: #ffffff; color: var(--navy); }
 
     @media (max-width: 600px) {
       header {
@@ -1496,8 +1442,8 @@
         </div>
         <div class="auth-intro-copy">
           <p class="auth-kicker">Kuwait University</p>
-          <h2>OSTA</h2>
-          <p>Office of Student Training and Alumni<br>College of Business Administration</p>
+          <h2><img class="auth-logo-osta" src="assets/osta-logo.png" alt="OSTA, Office of Student Training and Alumni"></h2>
+          <p>College of Business Administration</p>
         </div>
         <p class="auth-security-note">Secure access for Kuwait University students</p>
       </div>
