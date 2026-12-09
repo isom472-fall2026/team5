@@ -10,10 +10,6 @@ The FinOps Lead keeps it. Every member supplies their own rows.
 
 
 ## The plan — written in Phase 2
-
-*Which assistant or model you use for which kind of work, and what your limit is. Three or
-four lines. Revisit it in Phase 4 and say whether it held.*
-
 | Kind of work | What we use | Why |
 |---|---|---|
 | Managing backlog and user story requirements | Claude, ChatGPT, and Gemini |To refine user stories, verify acceptance criteria, and track model usage per task| 
@@ -93,7 +89,7 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 |---|---|---|---|---|
 | Review Student Internship Status #47 | GPT-Luna | 1 prompt; weekly limit 96% → 94%; token count unavailable | Issue #47, AGENTS.md, db/schema.sql and related page patterns | Apply the migration and test the RPCs with professor and student accounts before the PR |
 | Select Preferred Internship Sites #33 | GPT-Luna | 1 prompt; weekly limit 100% → 97%; token count unavailable | AGENTS.md, issue #33, db/schema.sql and the selection page | None |
-|  |  |  |  |  |
+
 
 ## Phase 6
 
@@ -102,4 +98,16 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 | Training Site Sees the Accepted Student's Details #238 | OpenCode (GPT6-Luna) | 1 prompt; weekly limit 98% → 95%; token count unavailable | Issue #238, AGENTS.md, db/schema.sql, db/test_data.sql, docs/schema.md, js/sidebar.js and pages/review-student-status.html | Apply the Supabase migration before the live test, then test the page on both desktop and phone widths |
 | Evaluate Training Site #25 | GPT6-Luna | 1 prompt; weekly limit 98% → 97%; token count unavailable | Issue #25 and reopening comment; AGENTS.md, db/schema.sql, pages/internship_reviews.html | Test the flow with a signed-in student against live Supabase; this session used mocked data for browser checks |
 | Coordinator Dashboard #239 | GPT6-Luna | 1 prompt; weekly limit 97% → 95%; token count unavailable | Issue #239, AGENTS.md, db/schema.sql, db/seed.SQL, db/test_data.sql, db/testing_accounts.sql, docs/schema.md, js/sidebar.js, pages/open-issues-by-site.html and pages/accepted-students.html | Add an unplaced, rejected sample student so the rejected card is exercised in the demo, and check the layout at phone width |
-|  |  |  |  |  |
+| Manage Internship Company Requirements #48 (2026-12-06, PR #245) | Claude Opus 5.5 | 2 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #48, db/schema.sql (EmploymentPlace), js/sidebar.js | Verify file names before committing |
+| Page Lock #237 (2026-12-06, PR #246) | Claude Opus 5.5 | 2 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #237, js/sidebar.js, db/schema.sql (Student and InternshipApplication) | Check that all required files are included before committing |
+| Program Feedback #54 (2026-11-28, PR #226 and #248) | Claude Opus 5.5 | 2 prompts; 0 fix prompts; usage gauge and token count not recorded | Issue #54, db/schema.sql (InternshipFeedback), js/sidebar.js | Record AI usage and test with live accounts |
+| Request Internship Certificate #26 (2026-12-07, PR #251) | Claude Opus 5.5 | 2 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #26, pages/certificate.html, result of testing with the training account | Check RLS on every table a page reads before testing with each role |
+| Log Daily Internship Hours #34 (2026-11-30, fix-34 PRs) | Claude Opus 5.5 | 4 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #34, pages/internship_log.html, db/schema.sql, client request (7:30–3:00) | Confirm with the client who approves hours before building the approve step |
+| Prompt for Notification Permissions #41 (2026-12-07, story-41 PR) | Claude Opus 5.5 | 3 prompts; 0 fix prompts; usage gauge and token count not recorded | Issue #41, js/sidebar.js, live test showing no permission request | Test in a private window so the browser has not already been asked |
+| Use Kuwait University brand colours #241 (2026-11-30 and 2026-12-08) | Claude Opus 5.5 | 4 prompts; 1 fix prompt; usage gauge and token count not recorded | Client request, brand.ku.edu.kw/colors, js/sidebar.js, index.html | Check the uploaded file name before merging (it was uploaded as "index (2).html") |
+| Set Learning Objectives #35 (2026-11-06 to 2026-12-03, PR #224) | Claude and Google Gemini (exact model not given) | 3 sessions; prompts and fix prompts not recorded; usage gauge and token count not recorded | Issue #35, pages/learning_objectives.html | Show clear messages instead of raw database errors, and hide buttons a role should not use |
+| TITLE #40 (2026-11-30, branch main) | GPT-6 Luna | 1 session, 2 minutes; 2 prompts; 0 fix prompts; usage gauge 90% to 89%, token count not recorded | Issue #40, acceptance-documents bucket and policies SQL, db/schema.sql, docs/schema.md, privacy.html | Work on a separate branch and open a PR instead of changing main directly |
+| View Internship Grade #44 (2026-11-06 to 2026-12-07, PR #223) | Claude Opus 5.5 and Google Gemini (exact model not given for sessions 1–3) | 4 sessions; 9 prompts and 0 fix prompts in session 4, not recorded for sessions 1–3; usage gauge and token count not recorded | Issue #44, pages/internship_grade.html, student.grade_set, review comments on #44, screenshots of PR #254 and issue #44 | Make sure the PR is merged before testing the page on the live site |
+| TITLE #49 (DATE, PR #182) | ChatGPT (exact model not given) | prompts and fix prompts not recorded; usage gauge and token count not recorded | Issue #49 | Review AI code before pasting it into the project |
+| Show menu links by role #240 (2026-12-07, PR #254) | Claude Opus 5.5 (exact model not given for session 1) | 2 sessions; prompts counted in the #44 row (same conversation); 0 fix prompts; usage gauge and token count not recorded | Issue #240, js/sidebar.js, review comment on the menu story, screenshots of PR #254 | Update the branch from main before editing a shared file like js/sidebar.js |
+
