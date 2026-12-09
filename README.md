@@ -62,7 +62,6 @@ use them for real personal or production data.
 |---|---|---|
 | Student — Amina Sample | `amina.sample.test@example.test` | `Student-7mK4!nR2pX9q` |
 | New student — Noura Sample (no placement) | `noura.sample.test@example.test` | `Student-6Q!mT9vR4xK2` |
-| OSTA / Coordinator — Dr. Asma Sample | `asma.coordinator.test@example.test` | `Coordinator-5H!tQ8mP2zR4` |
 | Supervising professor — Dr. Lina Sample | `lina.sample.test@example.test` | `Professor-4D!vN8cT3hR6` |
 | Internship site — Sample Technology Group | `training.test@example.test` | `InternSite-9K!bL5wV2xQ7` |
 
