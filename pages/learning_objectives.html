@@ -278,7 +278,7 @@
       list.replaceChildren();
       const pending = rows.filter((s) => (s[STATUS_COLUMN] || "Pending") === "Pending").length;
       document.getElementById("prof-summary").textContent = rows.length
-        ? rows.length + " objective" + (rows.length === 1 ? "" : "s") + " · " + pending + " waiting for your review"
+                ? rows.length + " objective" + (rows.length === 1 ? "" : "s")
         : "None of your students has written a learning objective yet.";
 
       rows.forEach((s) => {
@@ -292,12 +292,13 @@
         const badge = document.createElement("span");
         badge.className = "status status-" + current.toLowerCase().replace(/ /g, "-");
         badge.textContent = current;
+        badge.hidden = current === "Pending";
         top.append(name, badge);
         const text = document.createElement("p");
         text.className = "objective-text";
         text.textContent = s[OBJECTIVE_COLUMN];
         li.append(top, text);
-        if (current === "Pending") {
+        if (false) { // #35: the professor only views objectives
           const actions = document.createElement("div");
           actions.className = "actions";
           const approve = document.createElement("button");
