@@ -10,10 +10,6 @@ The FinOps Lead keeps it. Every member supplies their own rows.
 
 
 ## The plan — written in Phase 2
-
-*Which assistant or model you use for which kind of work, and what your limit is. Three or
-four lines. Revisit it in Phase 4 and say whether it held.*
-
 | Kind of work | What we use | Why |
 |---|---|---|
 | Managing backlog and user story requirements | Claude, ChatGPT, and Gemini |To refine user stories, verify acceptance criteria, and track model usage per task| 
@@ -109,5 +105,9 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 | Log Daily Internship Hours #34 (2026-11-30, fix-34 PRs) | Claude Opus 5.5 | 4 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #34, pages/internship_log.html, db/schema.sql, client request (7:30–3:00) | Confirm with the client who approves hours before building the approve step |
 | Prompt for Notification Permissions #41 (2026-12-07, story-41 PR) | Claude Opus 5.5 | 3 prompts; 0 fix prompts; usage gauge and token count not recorded | Issue #41, js/sidebar.js, live test showing no permission request | Test in a private window so the browser has not already been asked |
 | Use Kuwait University brand colours #241 (2026-11-30 and 2026-12-08) | Claude Opus 5.5 | 4 prompts; 1 fix prompt; usage gauge and token count not recorded | Client request, brand.ku.edu.kw/colors, js/sidebar.js, index.html | Check the uploaded file name before merging (it was uploaded as "index (2).html") |
-
+| Set Learning Objectives #35 (2026-11-06 to 2026-12-03, PR #224) | Claude and Google Gemini (exact model not given) | 3 sessions; prompts and fix prompts not recorded; usage gauge and token count not recorded | Issue #35, pages/learning_objectives.html | Show clear messages instead of raw database errors, and hide buttons a role should not use |
+| TITLE #40 (2026-11-30, branch main) | GPT-6 Luna | 1 session, 2 minutes; 2 prompts; 0 fix prompts; usage gauge 90% to 89%, token count not recorded | Issue #40, acceptance-documents bucket and policies SQL, db/schema.sql, docs/schema.md, privacy.html | Work on a separate branch and open a PR instead of changing main directly |
+| View Internship Grade #44 (2026-11-06 to 2026-12-07, PR #223) | Claude Opus 5.5 and Google Gemini (exact model not given for sessions 1–3) | 4 sessions; 9 prompts and 0 fix prompts in session 4, not recorded for sessions 1–3; usage gauge and token count not recorded | Issue #44, pages/internship_grade.html, student.grade_set, review comments on #44, screenshots of PR #254 and issue #44 | Make sure the PR is merged before testing the page on the live site |
+| TITLE #49 (DATE, PR #182) | ChatGPT (exact model not given) | prompts and fix prompts not recorded; usage gauge and token count not recorded | Issue #49 | Review AI code before pasting it into the project |
+| Show menu links by role #240 (2026-12-07, PR #254) | Claude Opus 5.5 (exact model not given for session 1) | 2 sessions; prompts counted in the #44 row (same conversation); 0 fix prompts; usage gauge and token count not recorded | Issue #240, js/sidebar.js, review comment on the menu story, screenshots of PR #254 | Update the branch from main before editing a shared file like js/sidebar.js |
 
