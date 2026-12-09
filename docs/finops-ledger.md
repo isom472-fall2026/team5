@@ -93,7 +93,7 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 |---|---|---|---|---|
 | Review Student Internship Status #47 | GPT-Luna | 1 prompt; weekly limit 96% → 94%; token count unavailable | Issue #47, AGENTS.md, db/schema.sql and related page patterns | Apply the migration and test the RPCs with professor and student accounts before the PR |
 | Select Preferred Internship Sites #33 | GPT-Luna | 1 prompt; weekly limit 100% → 97%; token count unavailable | AGENTS.md, issue #33, db/schema.sql and the selection page | None |
-|  |  |  |  |  |
+
 
 ## Phase 6
 
@@ -105,3 +105,9 @@ We work using the agents feature in VS Code + Antigravity and record token usage
 | Manage Internship Company Requirements #48 (2026-12-06, PR #245) | Claude Opus 5.5 | 2 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #48, db/schema.sql (EmploymentPlace), js/sidebar.js | Verify file names before committing |
 | Page Lock #237 (2026-12-06, PR #246) | Claude Opus 5.5 | 2 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #237, js/sidebar.js, db/schema.sql (Student and InternshipApplication) | Check that all required files are included before committing |
 | Program Feedback #54 (2026-11-28, PR #226 and #248) | Claude Opus 5.5 | 2 prompts; 0 fix prompts; usage gauge and token count not recorded | Issue #54, db/schema.sql (InternshipFeedback), js/sidebar.js | Record AI usage and test with live accounts |
+| Request Internship Certificate #26 (2026-12-07, PR #251) | Claude Opus 5.5 | 2 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #26, pages/certificate.html, result of testing with the training account | Check RLS on every table a page reads before testing with each role |
+| Log Daily Internship Hours #34 (2026-11-30, fix-34 PRs) | Claude Opus 5.5 | 4 prompts; 1 fix prompt; usage gauge and token count not recorded | Issue #34, pages/internship_log.html, db/schema.sql, client request (7:30–3:00) | Confirm with the client who approves hours before building the approve step |
+| Prompt for Notification Permissions #41 (2026-12-07, story-41 PR) | Claude Opus 5.5 | 3 prompts; 0 fix prompts; usage gauge and token count not recorded | Issue #41, js/sidebar.js, live test showing no permission request | Test in a private window so the browser has not already been asked |
+| Use Kuwait University brand colours #241 (2026-11-30 and 2026-12-08) | Claude Opus 5.5 | 4 prompts; 1 fix prompt; usage gauge and token count not recorded | Client request, brand.ku.edu.kw/colors, js/sidebar.js, index.html | Check the uploaded file name before merging (it was uploaded as "index (2).html") |
+
+
