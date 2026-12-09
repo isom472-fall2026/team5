@@ -158,6 +158,7 @@
       const current = status || "Pending";
       const badge = document.getElementById("review-status");
       badge.textContent = current;
+      badge.hidden = current === "Pending";
       badge.className = "status status-" + current.toLowerCase().replace(/ /g, "-");
       document.getElementById("current-objective").textContent = objective;
       document.getElementById("review-actions").hidden = isStudent || current !== "Pending";
